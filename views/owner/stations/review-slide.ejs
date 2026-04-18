@@ -1,0 +1,399 @@
+<style>
+    .review-slide {
+        position: fixed;
+        top: 0;
+        left: -400px;
+        /* Ẩn ở bên trái */
+        width: 400px;
+        height: 100%;
+        background: white;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+        z-index: 1060;
+        /* Đè lên sidebar và phần quản trị */
+        transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .review-slide.open {
+        left: 0;
+    }
+
+    .review-slide-header {
+        padding: 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .review-slide-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .review-item-admin {
+        background: #fff;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        transition: all 0.2s;
+    }
+
+    .review-item-admin:hover {
+        border-color: #cbd5e0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .review-user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .review-user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #4a5568;
+        overflow: hidden;
+    }
+
+    .review-user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .review-details h6 {
+        margin: 0;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .review-stars {
+        color: #f6ad55;
+        font-size: 0.9rem;
+    }
+
+    .review-text {
+        color: #4a5568;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 12px;
+    }
+
+    .reply-section {
+        background: #f7fafc;
+        border-top: 1px dashed #cbd5e0;
+        padding-top: 12px;
+        margin-top: 12px;
+    }
+
+    .reply-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #718096;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .reply-content {
+        font-size: 0.9rem;
+        color: #2d3748;
+        padding: 8px 12px;
+        background: #ebf8ff;
+        border-left: 3px solid #3182ce;
+        border-radius: 4px;
+    }
+
+    .reply-form textarea {
+        border-radius: 8px;
+        font-size: 0.9rem;
+        resize: none;
+    }
+
+    .slide-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        /* Loại bỏ làm mờ */
+        z-index: 1055;
+        display: none;
+        pointer-events: none;
+        /* Cho phép tương tác với phía dưới */
+    }
+
+    .slide-overlay.show {
+        display: block;
+        pointer-events: auto;
+        /* Kích hoạt lại để đóng khi click ra ngoài nếu muốn, hoặc giữ để tương tác nội dung bên phải */
+    }
+
+    @media (min-width: 992px) {
+        body.review-slide-open .main-container {
+            margin-left: 150px;
+            /* Nhỏ hơn chiều rộng slide một chút để loại bỏ khoảng trắng dư thừa */
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    }
+
+    .stat-summary {
+        background: #ebf8ff;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        border: 1px solid #bee3f8;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #2b6cb0;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        color: #4a5568;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+</style>
+
+
+
+<div id="review-slide" class="review-slide">
+    <div class="review-slide-header">
+        <div>
+            <h5 class="mb-0 fw-bold"><i class="bi bi-chat-left-text me-2"></i>Đánh giá khách hàng</h5>
+            <div id="station-name-slide" class="small text-muted fw-bold"></div>
+        </div>
+        <button class="btn-close" onclick="closeReviewSlide()"></button>
+    </div>
+    <div class="review-slide-body" id="review-slide-content">
+        <!-- Content will be loaded via AJAX -->
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Đang tải...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function timeAgo(dateString) {
+        const now = new Date();
+        const created = new Date(dateString);
+        const diffMs = now - created;
+
+        const diffMinutes = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMinutes / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        if (diffMinutes < 1) return "Vừa xong";
+        if (diffMinutes < 60) return diffMinutes + " phút trước";
+        if (diffHours < 24) return diffHours + " giờ trước";
+        if (diffDays < 7) return diffDays + " ngày trước";
+
+        return created.toLocaleDateString("vi-VN");
+    }
+
+    async function openReviewSlide(stationId, stationName = '') {
+        const slide = document.getElementById('review-slide');
+        const content = document.getElementById('review-slide-content');
+        const nameEl = document.getElementById('station-name-slide');
+
+        if (nameEl) nameEl.innerText = stationName;
+        document.body.classList.add('review-slide-open');
+        slide.classList.add('open');
+        content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Đang tải đánh giá...</p></div>';
+
+        try {
+            const response = await fetch(`/owner/reviews/${stationId}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const result = await response.json();
+            const reviews = result.data;
+
+            if (!reviews || reviews.length === 0) {
+                content.innerHTML = '<div class="text-center py-5 text-muted"><i class="bi bi-chat-square-dots fs-1 d-block mb-3"></i>Trạm sạc này chưa có đánh giá nào.</div>';
+                return;
+            }
+
+            // Tính toán thống kê
+            const total = reviews.length;
+            const avg = (reviews.reduce((acc, curr) => acc + curr.rate, 0) / total).toFixed(1);
+
+            let statsHtml = `
+                <div class="stat-summary">
+                    <div class="stat-item">
+                        <span class="stat-value">${avg} <i class="bi bi-star-fill text-warning fs-5"></i></span>
+                        <span class="stat-label">Trung bình</span>
+                    </div>
+                    <div class="stat-item border-start ps-4">
+                        <span class="stat-value">${total}</span>
+                        <span class="stat-label">Đánh giá</span>
+                    </div>
+                </div>
+            `;
+
+            content.innerHTML = statsHtml;
+            reviews.forEach(review => {
+                const item = document.createElement('div');
+                item.className = 'review-item-admin';
+                const stars = '★'.repeat(review.rate) + '☆'.repeat(5 - review.rate);
+
+                let replyHtml = '';
+                if (review.reply) {
+                    replyHtml = `
+                        <div class="reply-section">
+                            <span class="reply-badge">Phản hồi của bạn</span>
+                            <div class="reply-content">${review.reply}</div>
+                            <button class="btn btn-link btn-sm p-0 mt-2 text-primary" onclick="showReplyForm('${review.review_id}', \`${review.reply.replace(/"/g, '&quot;')}\`)">Chỉnh sửa</button>
+                        </div>
+                    `;
+                } else {
+                    replyHtml = `
+                        <div class="reply-section">
+                            <button class="btn btn-sm btn-outline-primary w-100" onclick="showReplyForm('${review.review_id}')">
+                                <i class="bi bi-reply me-1"></i>Trả lời khách hàng
+                            </button>
+                        </div>
+                    `;
+                }
+
+                item.innerHTML = `
+                    <div class="review-user-info">
+                        <div class="review-user-avatar">
+                            ${review.avatar_url ? `<img src="${review.avatar_url}">` : `<span>${(review.last_name || 'U').charAt(0).toUpperCase()}</span>`}
+                        </div>
+                        <div class="review-details">
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <h6 class="mb-0">${review.first_name} ${review.last_name}</h6>
+                                <span class="small text-muted" style="font-size: 0.7rem;">${timeAgo(review.created_at)}</span>
+                            </div>
+                            <div class="review-stars">${stars}</div>
+                        </div>
+                    </div>
+                    <div class="review-text">${review.comment}</div>
+                    <div id="reply-container-${review.review_id}">
+                        ${replyHtml}
+                    </div>
+                `;
+                content.appendChild(item);
+            });
+
+        } catch (error) {
+            console.error('Error loading reviews:', error);
+            content.innerHTML = '<div class="alert alert-danger">Không thể tải đánh giá. Vui lòng thử lại sau.</div>';
+        }
+    }
+
+    function closeReviewSlide() {
+        document.body.classList.remove('review-slide-open');
+        document.getElementById('review-slide').classList.remove('open');
+
+        // Đóng các collapse đang mở
+        const openCollapses = document.querySelectorAll('.collapse.show');
+        openCollapses.forEach(el => {
+            const bsCollapse = bootstrap.Collapse.getInstance(el);
+            if (bsCollapse) {
+                bsCollapse.hide();
+            } else {
+                // Fallback nếu chưa có instance
+                new bootstrap.Collapse(el).hide();
+            }
+        });
+    }
+
+    function showReplyForm(reviewId, currentReply = '') {
+        const container = document.getElementById(`reply-container-${reviewId}`);
+        container.innerHTML = `
+            <div class="reply-form mt-2">
+                <textarea class="form-control mb-2" id="reply-text-${reviewId}" rows="3" placeholder="Nhập phản hồi của bạn...">${currentReply}</textarea>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-primary flex-grow-1" onclick="submitReply('${reviewId}')">Gửi phản hồi</button>
+                    <button class="btn btn-sm btn-light border" onclick="cancelReply('${reviewId}', \`${currentReply.replace(/"/g, '&quot;')}\`)">Hủy</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function cancelReply(reviewId, originalReply) {
+        const container = document.getElementById(`reply-container-${reviewId}`);
+        if (originalReply) {
+            container.innerHTML = `
+                <div class="reply-section">
+                    <span class="reply-badge">Phản hồi của bạn</span>
+                    <div class="reply-content">${originalReply}</div>
+                    <button class="btn btn-link btn-sm p-0 mt-2 text-primary" onclick="showReplyForm('${reviewId}', \`${originalReply.replace(/"/g, '&quot;')}\`)">Chỉnh sửa</button>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `
+                <div class="reply-section">
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="showReplyForm('${reviewId}')">
+                        <i class="bi bi-reply me-1"></i>Trả lời khách hàng
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    async function submitReply(reviewId) {
+        const replyText = document.getElementById(`reply-text-${reviewId}`).value;
+        if (!replyText.trim()) {
+            alert('Vui lòng nhập nội dung phản hồi');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/owner/reviews/reply/${reviewId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ reply: replyText })
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                const container = document.getElementById(`reply-container-${reviewId}`);
+                container.innerHTML = `
+                    <div class="reply-section">
+                        <span class="reply-badge">Phản hồi của bạn</span>
+                        <div class="reply-content">${replyText}</div>
+                        <button class="btn btn-link btn-sm p-0 mt-2 text-primary" onclick="showReplyForm('${reviewId}', \`${replyText.replace(/"/g, '&quot;')}\`)">Chỉnh sửa</button>
+                    </div>
+                `;
+            } else {
+                alert('Không thể lưu phản hồi: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error submitting reply:', error);
+            alert('Có lỗi xảy ra khi gửi phản hồi');
+        }
+    }
+</script>

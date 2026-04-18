@@ -1,0 +1,252 @@
+<div id="map"></div>
+<div id="search-container">
+    <input type="text" id="search-box" placeholder="Tìm kiếm trạm sạc..." />
+    <div id="search-results"></div>
+</div>
+
+<button id="exit-routing-btn" onclick="exitRouting()">
+    <i class="bi bi-x-circle"></i>
+    Thoát chỉ đường
+</button>
+
+<div id="route-info" class="route-info-box"></div>
+
+<form action="/auth/login" class="login-form-container"> <button type="submit" class="login-btn-modern"> <span>Đăng
+            nhập</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="login-icon">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+        </svg> </button> </form>
+
+<button id="center-user-button" title="Định vị">
+    <img src="https://marketplace.canva.com/MR8hw/MAG6m6MR8hw/1/tl/canva-location-icon-MAG6m6MR8hw.png"
+        title="gps icons" style="width: 20px; height: 20px" />
+</button>
+
+<script>
+    //Khởi tạo map
+    const map = L.map('map').setView([21.0285, 105.8542], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    //Icon vị trí hiện tại
+    const currentLocationIcon = L.divIcon({
+        className: 'current-location-icon',
+        iconSize: [50, 50],
+        iconAnchor: [12, 12]
+    });
+
+    //Icon điểm đích
+    const destinationIcon = L.divIcon({
+        className: 'destination-icon',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+    });
+
+    // Icon trạm sạc
+    const stationIcon = L.divIcon({
+        className: '',
+        html: `
+        <svg viewBox="0 0 64 80" width="40" height="50">
+            
+            <!-- Marker shape -->
+            <path d="M32 0C14 0 0 14 0 32c0 24 32 48 32 48s32-24 32-48C64 14 50 0 32 0z"
+                  fill="#00C853"/>
+            
+            <!-- Inner white circle -->
+            <circle cx="32" cy="32" r="20" fill="white"/>
+            
+            <!-- Plug body -->
+            <rect x="22" y="26" width="20" height="12" rx="6" fill="#00C853"/>
+            
+            <!-- Plug pins -->
+            <rect x="40" y="27" width="6" height="4" rx="2" fill="#00C853"/>
+            <rect x="40" y="33" width="6" height="4" rx="2" fill="#00C853"/>
+            
+            <!-- Lightning -->
+            <path d="M32 24 L27 34 H32 L29 42 L37 31 H32 Z"
+                  fill="white"/>
+        </svg>
+    `,
+        iconSize: [42, 52],
+        iconAnchor: [21, 52],
+        popupAnchor: [0, -45]
+    });
+
+    //Dữ liệu
+    const stations = <%- JSON.stringify(stations) %>;
+
+    //Dữ liệu đánh dấu
+    let userPosition = null;
+    let userMarker = null;
+    let selectedMarker = null;
+
+    //Popup tài khoản
+    const exitRoutingButton = document.getElementById('exit-routing-btn');
+
+
+    //Update vị trí user
+    document.getElementById('center-user-button').addEventListener('click', centerToUser);
+
+    function updateUserLocation(position) {
+        userPosition = [position.coords.latitude, position.coords.longitude];
+
+        if (userMarker) {
+            map.removeLayer(userMarker);
+        }
+
+        userMarker = L.marker(userPosition, {
+            icon: currentLocationIcon,
+            zIndexOffset: 1000 // Đảm bảo marker luôn hiển thị trên cùng
+        })
+            .addTo(map)
+            .bindPopup('Vị trí của bạn');
+    }
+
+    function centerToUser() {
+        if (userPosition) {
+            map.setView(userPosition, 20);
+        }
+    }
+
+    function handleLocationError(error) {
+        console.error(error);
+        alert("Không thể lấy vị trí của bạn.");
+    }
+
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function (position) {
+            updateUserLocation(position);
+            centerToUser();
+        }, function () {
+            map.setView([10.762622, 106.660172], 10);
+            alert("Không thể lấy vị trí của bạn. Vui lòng kiểm tra quyền truy cập vị trí.");
+        });
+
+        navigator.geolocation.watchPosition(function (position) {
+            updateUserLocation(position);
+        });
+    } else {
+        map.setView([10.762622, 106.660172], 10);
+        alert("Trình duyệt của bạn không hỗ trợ định vị.");
+    }
+
+    //Thanh tìm kiếm
+    const searchBox = document.getElementById('search-box');
+    const searchResults = document.getElementById('search-results');
+    let searchTimeout = null;
+
+    searchBox.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            const searchTerm = searchBox.value.trim();
+            if (searchTerm.length > 0) {
+                displaySearchResults(searchStations(searchTerm));
+            } else {
+                searchResults.innerHTML = '';
+                searchResults.style.display = 'none';
+            }
+        }, 300); // Chờ 300ms sau khi người dùng ngừng nhập
+    });
+
+    function searchStations(searchTerm) {
+        // Lấy vị trí hiện tại của người dùng
+        if (!userPosition) {
+            alert("Vui lòng cho phép truy cập vị trí để tìm kiếm");
+            return [];
+        }
+        const lowerTerm = searchTerm.toLowerCase();
+        // Lọc trực tiếp từ danh sách stations
+        const filteredStations = stations.filter(station => {
+            return station.station_name.toLowerCase().includes(lowerTerm) ||
+                station.address.toLowerCase().includes(lowerTerm) ||
+                station.charging_standards.some(s => s.name.toLowerCase().includes(lowerTerm));
+        });
+
+        const sortedStations = filteredStations.map(station => ({
+            ...station,
+            distance: calculateDistance(userPosition[0], userPosition[1], station.latitude, station.longitude)
+        })).sort((a, b) => a.distance - b.distance);
+
+        return sortedStations;
+    }
+
+    function displaySearchResults(results) {
+        searchResults.innerHTML = '';
+        if (results.length > 0) {
+            results.forEach(station => {
+                const resultItem = document.createElement('div');
+                resultItem.classList.add('search-result-item');
+                resultItem.innerHTML = `
+                                                       <strong>${station.station_name}</strong><br>
+                                                       <span class="search-result-distance">Cách ${station.distance.toFixed(1)} km</span><br>
+                                                       Địa chỉ: ${station.address}<br>
+                                                       Chuẩn sạc: ${station.charging_standards.map(cs => `${cs.name} (${cs.used_quantity}/${cs.quantity})`).join(', ')}
+                                                   `;
+                resultItem.addEventListener('click', () => {
+                    searchBox.value = '';
+                    searchResults.style.display = 'none';
+                    openStationSlide(station.station_id);
+                    map.setView([station.latitude, station.longitude], 20);
+
+                });
+                searchResults.appendChild(resultItem);
+            });
+            searchResults.style.display = 'block';
+        } else {
+            searchResults.innerHTML = '<div class="search-result-item">Không tìm thấy kết quả</div>';
+            searchResults.style.display = 'block';
+        }
+    }
+
+    //Marker trạm sạc
+    function createMarker(stations) {
+        stations.forEach(station => {
+            const marker = L.marker([station.latitude, station.longitude], {
+                icon: stationIcon,
+            })
+                .addTo(map)
+                .on('click', () => {
+                    openStationSlide(station.station_id);
+                });
+
+        });
+    }
+    createMarker(stations);
+
+    // Nút tìm trạm sạc gần nhất
+    document.getElementById('find-nearest-btn').addEventListener('click', async () => {
+        if (!userPosition) {
+            alert("Vui lòng cho phép truy cập vị trí để tìm trạm sạc");
+            return;
+        }
+
+        try {
+            document.getElementById('find-nearest-btn').style.opacity = '0.5';
+            const response = await fetch('/user/stations/nearest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ lat: userPosition[0], lng: userPosition[1] })
+            });
+
+            const result = await response.json();
+            document.getElementById('find-nearest-btn').style.opacity = '1';
+
+            if (result.success && result.stations && result.stations.length > 0) {
+                openStationPicker(result.stations);
+            } else {
+                alert(result.error || "Không tìm thấy trạm phù hợp.");
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById('find-nearest-btn').style.opacity = '1';
+            alert("Có lỗi xảy ra khi tìm trạm sạc.");
+        }
+    });
+
+
+</script>
+
+<%- include('../guest/station-slide') %>

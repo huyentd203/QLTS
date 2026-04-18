@@ -1,0 +1,96 @@
+<div id="review-popup" class="popup">
+    <div class="popup-content">
+        <span id="review-close-btn" class="close">&times;</span>
+        <h3>Viết đánh giá</h3>
+        <div id="review-stars" class="rating-stars">
+            <span data-value="1">★</span>
+            <span data-value="2">★</span>
+            <span data-value="3">★</span>
+            <span data-value="4">★</span>
+            <span data-value="5">★</span>
+        </div>
+        <textarea id="review-input" placeholder="Mô tả trải nghiệm của bạn..."></textarea>
+        <button id="review-submit-btn">Đăng</button>
+    </div>
+</div>
+
+<script>
+    const reviewPopup = document.getElementById("review-popup");
+    const reviewCloseBtn = document.getElementById("review-close-btn");
+    const reviewSubmitBtn = document.getElementById("review-submit-btn");
+    const reviewStars = document.querySelectorAll("#review-stars span");
+    let selectedRating = 0;
+
+    reviewCloseBtn.onclick = () => {
+        reviewPopup.style.display = "none";
+    };
+
+    // Khi hover thì highlight tạm
+    reviewStars.forEach(star => {
+        star.addEventListener("mouseover", () => {
+            const value = star.getAttribute("data-value");
+            highlightStars(value);
+        });
+
+        star.addEventListener("mouseout", () => {
+            highlightStars(selectedRating); // trở lại số sao đã chọn
+        });
+
+        // Khi click thì chọn hẳn
+        star.addEventListener("click", () => {
+            selectedRating = star.getAttribute("data-value");
+            highlightStars(selectedRating);
+            console.log("Chọn số sao:", selectedRating);
+        });
+    });
+
+    function highlightStars(rating) {
+        reviewStars.forEach(star => {
+            if (star.getAttribute("data-value") <= rating) {
+                star.classList.add("active");
+            } else {
+                star.classList.remove("active");
+            }
+        });
+    }
+
+    reviewSubmitBtn.onclick = async () => {
+        const comment = document.getElementById("review-input").value.trim();
+
+        if (!selectedRating) {
+            alert("Vui lòng chọn số sao trước khi gửi!");
+            return;
+        }
+        if (!comment) {
+            alert("Vui lòng nhập nội dung đánh giá!");
+            return;
+        }
+
+        try {
+            const response = await fetch("/user/stations/post-review", {
+                method: "POST",
+                headers: { "Accept": "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    stationId: slideId,
+                    rate: selectedRating,
+                    comment: comment,
+                }),
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert("Cảm ơn bạn đã đánh giá!");
+                reviewPopup.style.display = "none";
+                loadReviews(slideId); // reload danh sách đánh giá
+            } else {
+                alert("Gửi đánh giá thất bại: " + result.error);
+            }
+        } catch (err) {
+            console.error("Fetch API lỗi:", err);
+            alert("Không thể gửi đánh giá, vui lòng thử lại.");
+        }
+    };
+
+
+
+</script>

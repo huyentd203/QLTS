@@ -1,0 +1,228 @@
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-clock-history me-2"></i>
+            <%= title %>
+        </h2>
+        <a href="/owner/stations/render-create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Thêm Trạm sạc mới
+        </a>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="stationTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending"
+                type="button" role="tab">
+                Đang chờ duyệt <span class="badge bg-warning text-dark ml-1">
+                    <%= pendingStations.length %>
+                </span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected" type="button"
+                role="tab">
+                Bị từ chối <span class="badge bg-danger ml-1">
+                    <%= rejectedStations.length %>
+                </span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="stationTabsContent">
+
+        <div class="tab-pane fade show active" id="pending" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Hình ảnh</th>
+                                    <th>Tên trạm</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Chuẩn sạc</th>
+                                    <th>Thời gian gửi</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (pendingStations.length===0) { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">Không có trạm nào đang chờ
+                                            duyệt.</td>
+                                    </tr>
+                                    <% } %>
+                                        <% pendingStations.forEach(station=> { %>
+                                            <tr>
+                                                <td><img src="<%= station.img_url %>" width="60"
+                                                        class="rounded shadow-sm"></td>
+                                                <td><strong>
+                                                        <%= station.station_name %>
+                                                    </strong></td>
+                                                <td><small>
+                                                        <%= station.address %>, <%= station.commune_name %>, <%= station.province_name %>
+                                                    </small></td>
+                                                <td>
+                                                    <% station.charging_standards.forEach(cs=> { %>
+                                                        <span class="badge border text-dark font-weight-normal">
+                                                            <%= cs.name %> x<%= cs.quantity %>
+                                                        </span>
+                                                        <% }) %>
+                                                </td>
+                                                <td><small>
+                                                        <%= new Date(station.created_at).toLocaleDateString('vi-VN') %>
+                                                    </small></td>
+                                                <td><span class="badge bg-warning text-dark"><i
+                                                            class="bi bi-hourglass-split me-1"></i>Đang chờ</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-info view-docs-btn"
+                                                        data-id="<%= station.station_id %>" data-type="pending">
+                                                        <i class="bi bi-file-earmark-text"></i> Hồ sơ
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="rejected" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Hình ảnh</th>
+                                    <th>Tên trạm</th>
+                                    <th>Lý do từ chối</th>
+                                    <th>Ngày từ chối</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (rejectedStations.length===0) { %>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">Không có trạm nào bị từ
+                                            chối.</td>
+                                    </tr>
+                                    <% } %>
+                                        <% rejectedStations.forEach(station=> { %>
+                                            <tr class="table-danger-light">
+                                                <td><img src="<%= station.img_url %>" width="60"
+                                                        class="rounded grayscale"></td>
+                                                <td>
+                                                    <strong>
+                                                        <%= station.station_name %>
+                                                    </strong><br>
+                                                    <small class="text-muted">
+                                                        <%= station.address %>, <%= station.commune_name %>, <%= station.province_name %>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <div class="alert alert-danger mb-0 py-1 px-2 small">
+                                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                                        <%= station.reject_reason || 'Không có lý do cụ thể.' %>
+                                                    </div>
+                                                </td>
+                                                <td><small>
+                                                        <%= new Date(station.rejected_at).toLocaleDateString('vi-VN') %>
+                                                    </small></td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-sm btn-outline-secondary view-docs-btn"
+                                                            data-id="<%= station.station_id %>" data-type="rejected">
+                                                            <i class="bi bi-eye"></i> Xem hồ sơ cũ
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../../partials/document-viewer') %>
+
+    <style>
+        .table-danger-light {
+            background-color: #fff8f8;
+        }
+
+        .grayscale {
+            filter: grayscale(1);
+            opacity: 0.7;
+        }
+
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            border-bottom: 3px solid #0d6efd;
+        }
+    </style>
+
+    <script>
+        document.querySelectorAll('.view-docs-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const stationId = this.getAttribute('data-id');
+                const type = this.getAttribute('data-type');
+                const modal = new bootstrap.Modal(document.getElementById('docModal'));
+                const content = document.getElementById('docContent');
+                const loading = document.getElementById('docLoading');
+                const empty = document.getElementById('docEmpty');
+
+                content.innerHTML = '';
+                loading.classList.remove('d-none');
+                empty.classList.add('d-none');
+                modal.show();
+
+                try {
+                    // Gọi API dựa trên trạng thái trạm
+                    const url = type === 'pending'
+                        ? `/owner/pending-documents/${stationId}`
+                        : `/owner/rejected-documents/${stationId}`;
+
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const result = await response.json();
+
+                    loading.classList.add('d-none');
+
+                    const documents = result.data?.documents ?? [];
+
+                    if (documents.length === 0) {
+                        empty.classList.remove('d-none');
+                    } else {
+                        result.data.documents.forEach(doc => {
+                            const col = document.createElement('div');
+                            col.className = 'col-md-4 col-6 mb-3';
+                            col.innerHTML = `
+                            <div class="card h-100 shadow-sm">
+                                <a href="${doc.document_url}" target="_blank">
+                                    <img src="${doc.document_url}" class="card-img-top p-1" style="height: 150px; object-fit: cover;">
+                                </a>
+                            </div>`;
+                            content.appendChild(col);
+                        });
+                    }
+                } catch (error) {
+                    loading.classList.add('d-none');
+                    alert("Lỗi tải tài liệu: " + error);
+                }
+            });
+        });
+    </script>

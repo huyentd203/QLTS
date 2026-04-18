@@ -1,0 +1,514 @@
+<style>
+    .charging-list {
+        margin-top: 6px;
+    }
+
+    .charging-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .charging-item img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+    }
+
+    .charging-info {
+        font-size: 14px;
+    }
+
+    .arrival-popup {
+        position: fixed;
+        top: -120px;
+        /* Ẩn trên màn hình */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 420px;
+        z-index: 9999;
+        transition: top 0.5s ease;
+    }
+
+    .arrival-popup.show {
+        top: 20px;
+        /* Trượt xuống */
+    }
+
+    .arrival-content {
+        background: linear-gradient(135deg, #1a73e8, #4dabf7);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 16px;
+        font-size: 18px;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+</style>
+<div id="arrival-popup" class="arrival-popup">
+    <div class="arrival-content">🎉 Bạn đã tới nơi!</div>
+</div>
+<div id="station-slide" class="station-slide">
+    <!-- Nút đóng luôn hiển thị -->
+    <button class="slide-close-btn" onclick="closeSlide()">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <!-- Ảnh bìa -->
+    <div class="slide-cover">
+        <img id="slide-image" src="" alt="Station Image" />
+
+    </div>
+
+    <!-- Nội dung -->
+    <div class="slide-body">
+        <!-- Tiêu đề + rating -->
+        <h2 id="title">Tên trạm</h2>
+        <div class="rating">
+            ⭐ <span id="slide-rating"></span>
+            <span id="slide-reviewcount"></span>
+            <span id="slide-distance-container" style="display: none;">
+                • <i class="bi bi-geo-alt"></i> <span id="slide-distance"></span> km
+            </span>
+        </div>
+        <p class="station-type">Trạm sạc xe điện</p>
+
+        <!-- Tabs -->
+        <div class="tab-buttons">
+            <button onclick="showTab('overview', event)" class="active">
+                Tổng quan
+            </button>
+            <button onclick=" showTab('reviews', event)">Bài đánh giá</button>
+        </div>
+
+        <!-- Nội dung Tab -->
+        <div id="overview-tab" class="tab active">
+            <div class="action-row">
+                <button id="route-btn" class="btn-action">
+                    <i class="bi bi-compass"></i> Chỉ đường
+                </button>
+
+                <button id="save-btn" class="btn-action" onclick="toggleSaveStation()">
+                    <i id="save-icon" class="bi bi-bookmark"></i> <span id="save-text">Lưu</span>
+                </button>
+            </div>
+            <p><b>Địa chỉ:</b> <span id="address"></span></p>
+            <p><b>Thời gian hoạt động:</b> <span id="slide-time"></span></p>
+            <div>
+                <b>Chuẩn sạc:</b>
+                <div id="slide-charging" class="charging-list"></div>
+            </div>
+        </div>
+
+        <div id="reviews-tab" class="tab">
+            <button id="review-open-btn" class="review-btn">
+                <i class="bi bi-pencil-square"></i>
+                Viết bài đánh giá
+            </button>
+            <div id="review-list">Chưa có đánh giá</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let slideId = null;
+    async function openStationSlide(stationId) {
+        try {
+            const response = await fetch(`/data/stations/${stationId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json' // Để server biết ta muốn nhận JSON
+                }
+            });
+            const result = await response.json();
+            const station = result.data;
+            slideId = station.station_id;
+            document.getElementById("station-slide").classList.add("open");
+            document.getElementById("title").innerText = station.station_name;
+            document.getElementById("slide-image").src = station.img_url || "icon/default.png";
+            document.getElementById("address").innerText = station.address + ", " + station.commune_name + ", " + station.province_name;
+            document.getElementById("route-btn").onclick = () => {
+                createRoute(station.latitude, station.longitude, station.station_id);
+            };
+            fetch(`/data/stations/${stationId}/click`, { method: 'PUT' }).catch(e => console.error(e));
+
+
+            const openTime = station.open_time ? station.open_time.substring(0, 5) : "N/A";
+            const closeTime = station.close_time ? station.close_time.substring(0, 5) : "N/A";
+            document.getElementById("slide-time").innerText = openTime + " - " + closeTime;
+
+            const chargingContainer = document.getElementById("slide-charging");
+            chargingContainer.innerHTML = "";
+
+            station.charging_standards.forEach(info => {
+
+                const item = document.createElement("div");
+                item.className = "charging-item";
+
+                item.innerHTML = `
+        <img src="${info.img_url || '/icon/default-plug.png'}" alt="${info.name}">
+        <div class="charging-info">
+            <b>${info.name}</b> (${info.used_quantity}/${info.quantity})
+        </div>
+    `;
+
+                chargingContainer.appendChild(item);
+            });
+
+            // rating giả lập
+            document.getElementById("slide-rating").innerText = station.avg_rate || "0";
+            document.getElementById("slide-reviewcount").innerText = `(${station.total_reviews || 0})`;
+
+            // Khoảng cách
+            const distanceContainer = document.getElementById("slide-distance-container");
+            if (userPosition && station.latitude && station.longitude) {
+                const distance = calculateDistance(userPosition[0], userPosition[1], station.latitude, station.longitude);
+                document.getElementById("slide-distance").innerText = distance.toFixed(1);
+                distanceContainer.style.display = "inline";
+            } else {
+                distanceContainer.style.display = "none";
+            }
+
+            // Trạng thái lưu
+            updateSaveButtonState(stationId);
+
+            // load review nếu có API
+            loadReviews(station.station_id);
+        } catch (err) { }
+    }
+
+    function closeSlide() {
+        slideId = null;
+        document.getElementById("station-slide").classList.remove("open");
+    }
+
+    function showTab(tab, event) {
+        // Ẩn tất cả tab
+        document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+        document.getElementById(tab + "-tab").classList.add("active");
+
+        // Cập nhật trạng thái nút
+        document.querySelectorAll(".tab-buttons button").forEach(btn => btn.classList.remove("active"));
+        event.target.classList.add("active");
+
+        // Lấy phần ảnh bìa
+        const slideCover = document.querySelector(".slide-cover");
+
+        // 👉 Nếu đang ở tab "reviews" thì ẩn ảnh, ngược lại thì hiện lại
+        if (tab === "reviews") {
+            slideCover.style.display = "none";
+        } else {
+            slideCover.style.display = "block";
+        }
+    }
+
+    const reviewOpenBtn = document.getElementById("review-open-btn");
+    // Mở popup
+    reviewOpenBtn.onclick = () => {
+        reviewPopup.style.display = "flex";
+    }
+
+    async function loadReviews(stationId) {
+        const response = await fetch(`/data/stations/reviews/${stationId}`, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json' // Để server biết ta muốn nhận JSON
+            }
+        });
+        const result = await response.json();
+        const reviewList = result.data;
+
+        const reviewListDiv = document.getElementById("review-list");
+        reviewListDiv.innerHTML = "";
+
+        if (reviewList.length === 0) {
+            reviewListDiv.innerHTML = "<p>Chưa có đánh giá</p>";
+            return;
+        }
+
+        reviewList.forEach(r => {
+            const stars = "★".repeat(r.rate) + "☆".repeat(5 - r.rate);
+            const reviewItem = document.createElement("div");
+            reviewItem.className = "review-item";
+
+            let replyHtml = '';
+            if (r.reply) {
+                replyHtml = `
+                    <div class="owner-reply mt-2 ps-3 border-start border-3 border-primary" style="background: #f0f7ff; padding: 10px; border-radius: 0 8px 8px 0;">
+                        <div class="fw-bold mb-1" style="font-size: 0.85rem; color: #0d6efd;">
+                            <i class="bi bi-reply-fill"></i> Phản hồi từ chủ trạm
+                        </div>
+                        <div style="font-size: 0.9rem; color: #444;">${r.reply}</div>
+                    </div>
+                `;
+            }
+
+            reviewItem.innerHTML = `
+                        <div class="review mb-3 p-2">
+                          <div class="review-header d-flex align-items-center gap-2 mb-2">
+                            <div class="review-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; font-weight: bold;">
+                              ${r.avatar_url && r.avatar_url.trim() !== ""
+                    ? `<img src="${r.avatar_url}" style="width: 100%; height: 100%; object-fit: cover;" alt="Avatar">`
+                    : `<span class="avatar-text">
+                                    ${(r.last_name || 'U').trim().charAt(0).toUpperCase()}
+                                </span>`}
+                            </div>
+
+                            <div class="review-info">
+                              <div class="review-name fw-bold" style="font-size: 0.9rem;">${r.first_name + " " + r.last_name}</div>
+                              <div class="review-meta" style="font-size: 0.75rem; color: #666;">
+                                <span class="review-stars text-warning">${stars}</span>
+                                <span class="review-time ms-2">${timeAgo(r.created_at)}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="review-content" style="font-size: 0.95rem; color: #333;">${r.comment}</div>
+                          ${replyHtml}
+                        </div>
+                       `;
+            reviewListDiv.appendChild(reviewItem);
+        });
+    }
+
+    function timeAgo(dateString) {
+        const now = new Date();
+        const created = new Date(dateString);
+        const diffMs = now - created;
+
+        const diffMinutes = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMinutes / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        if (diffMinutes < 1) return "Vừa xong";
+        if (diffMinutes < 60) return diffMinutes + " phút trước";
+        if (diffHours < 24) return diffHours + " giờ trước";
+        if (diffDays < 7) return diffDays + " ngày trước";
+
+        return created.toLocaleDateString("vi-VN");
+    }
+
+    //Chỉ đường
+    let routingControl = null;
+    let destinationMarker = null;
+    const routeInfo = document.getElementById("route-info");
+    let currentNavStationId = null;
+    let destinationLatLng = null;
+    let hasArrived = false;
+    let instructions = [];
+    let nextStepIndex = 0;
+    let navigationInterval = null;
+
+    function createRoute(destLat, destLng, stationId) {
+        closeSlide();
+        if (!userPosition) {
+            alert("Vui lòng cho phép truy cập vị trí để sử dụng tính năng chỉ đường");
+            return;
+        }
+        currentNavStationId = stationId;   // 🔥 thêm
+        destinationLatLng = { lat: destLat, lng: destLng }; // 🔥 thêm
+        hasArrived = false; // reset trạng thái
+
+        fetch(`/data/stations/${stationId}/navigate`, { method: 'PUT' }).catch(e => console.error(e));
+
+        if (routingControl) exitRouting();
+        exitRoutingButton.style.display = 'block';
+        searchBox.style.display = 'none';
+        accountButton.style.display = 'none';
+
+        destinationMarker = L.marker([destLat, destLng], { icon: destinationIcon }).addTo(map);
+
+        routingControl = L.Routing.control({
+            waypoints: [
+                L.latLng(userPosition[0], userPosition[1]),
+                L.latLng(destLat, destLng)
+            ],
+            router: L.Routing.mapbox('<%= MAPBOX_ACCESS_TOKEN %>', {
+                profile: 'mapbox/driving-traffic'
+            }),
+            routeWhileDragging: false,
+            createMarker: function () { return null; },
+            lineOptions: { styles: [{ color: '#1a73e8', opacity: 1, weight: 7 }] },
+            containerClassName: 'hide-routing-container' // Ẩn bảng mặc định của thư viện nếu muốn
+        }).addTo(map);
+
+        routingControl.on('routesfound', function (e) {
+            const route = e.routes[0];
+            instructions = route.instructions; // Lưu lại các bước hướng dẫn
+            nextStepIndex = 0;
+
+            const distance = (route.summary.totalDistance / 1000).toFixed(2);
+            const time = Math.round(route.summary.totalTime / 60);
+
+            // Hiển thị tổng quan ban đầu
+            routeInfo.innerHTML = `<div class="route-summary">🚗 ${distance} km - ⏱ ${time} phút</div>
+                               <div id="next-instruction" class="instruction-alert">Bắt đầu di chuyển...</div>`;
+
+            const bounds = L.latLngBounds(route.coordinates);
+            map.fitBounds(bounds, { padding: [50, 50] });
+
+            // Bắt đầu theo dõi vị trí để nhắc rẽ
+            startNavigationWatcher();
+        });
+    }
+
+    // Hàm theo dõi vị trí người dùng so với các điểm rẽ
+    function startNavigationWatcher() {
+        if (navigationInterval) clearInterval(navigationInterval);
+
+        navigationInterval = setInterval(() => {
+            if (!userPosition || instructions.length === 0 || nextStepIndex >= instructions.length) return;
+
+            if (destinationLatLng && !hasArrived) {
+                const distToDestination = calculateDistance(
+                    userPosition[0],
+                    userPosition[1],
+                    destinationLatLng.lat,
+                    destinationLatLng.lng
+                ) * 1000;
+
+                if (distToDestination < 30) {
+                    hasArrived = true;
+
+                    // Gọi API tăng lượt tới
+                    fetch(`/data/stations/${currentNavStationId}/arrive`, {
+                        method: 'PUT'
+                    }).catch(e => console.error(e));
+
+                    // Hiển thị thông báo
+                    showArrivalPopup();
+
+                    // Thoát chỉ đường
+                    exitRouting();
+                    return;
+                }
+            }
+
+            const nextStep = instructions[nextStepIndex];
+            const stepCoord = routingControl.getPlan().getWaypoints()[0].latLng;
+
+            // Tính khoảng cách từ user tới điểm rẽ tiếp theo (dựa trên tọa độ trong instructions)
+            // Lưu ý: route.coordinates[nextStep.index] là vị trí của bước ngoặt
+            const routeCoords = routingControl._selectedRoute.coordinates;
+            const turnLatLng = routeCoords[nextStep.index];
+
+            const distToTurn = calculateDistance(userPosition[0], userPosition[1], turnLatLng.lat, turnLatLng.lng) * 1000; // Đổi ra mét
+            routeInfo.style.display = 'block';
+
+            const instructionEl = document.getElementById("next-instruction");
+            if (instructionEl) {
+                if (distToTurn < 50) { // Nếu cách điểm rẽ dưới 50m
+                    instructionEl.innerHTML = `<b>Sắp tới:</b> ${nextStep.text} (Trong ${Math.round(distToTurn)}m)`;
+                    instructionEl.classList.add("highlight-turn");
+
+                    // Nếu đã đi qua (cực gần), chuyển sang bước tiếp theo
+                    if (distToTurn < 10) nextStepIndex++;
+                } else {
+                    instructionEl.innerHTML = `Tiếp theo: ${nextStep.text} (${(distToTurn / 1000).toFixed(1)} km)`;
+                    instructionEl.classList.remove("highlight-turn");
+                }
+            }
+        }, 3000); // Kiểm tra mỗi 3 giây
+    }
+
+    function exitRouting() {
+        if (navigationInterval) clearInterval(navigationInterval);
+        if (routingControl) {
+            map.removeControl(routingControl);
+            routingControl = null;
+        }
+        if (destinationMarker) {
+            map.removeLayer(destinationMarker);
+            destinationMarker = null;
+        }
+        exitRoutingButton.style.display = 'none';
+        routeInfo.style.display = 'none';
+        searchBox.style.display = 'block';
+        accountButton.style.display = 'block';
+        centerToUser();
+    }
+
+    function showArrivalPopup() {
+        const popup = document.getElementById("arrival-popup");
+
+        // Hiện (trượt xuống)
+        popup.classList.add("show");
+
+        // Ẩn sau 3s (trượt lên lại)
+        setTimeout(() => {
+            popup.classList.remove("show");
+        }, 3000);
+    }
+
+    async function toggleSaveStation() {
+        if (!slideId) return;
+        
+        const icon = document.getElementById('save-icon');
+        const text = document.getElementById('save-text');
+        const btn = document.getElementById('save-btn');
+        const isCurrentlySaved = icon.classList.contains('bi-bookmark-fill');
+
+        // Optimistic UI Update
+        updateSaveButtonUI(!isCurrentlySaved);
+
+        try {
+            const response = await fetch('/user/stations/toggle-save', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ stationId: slideId })
+            });
+            const result = await response.json();
+            if (result.success) {
+                updateSaveButtonUI(result.data.saved);
+                // Nếu đang mở panel saved stations thì reload lại
+                if (typeof loadSavedStations === 'function' && document.getElementById('saved-stations-panel').classList.contains('open')) {
+                    loadSavedStations();
+                }
+            } else {
+                // Rollback if error
+                updateSaveButtonUI(isCurrentlySaved);
+                alert(result.message || "Lỗi khi lưu trạm sạc");
+            }
+        } catch (err) {
+            console.error("Lỗi toggle lưu:", err);
+            // Rollback if error
+            updateSaveButtonUI(isCurrentlySaved);
+        }
+    }
+
+    async function updateSaveButtonState(stationId) {
+        try {
+            const response = await fetch(`/user/stations/${stationId}/save-status`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const result = await response.json();
+            if (result.success) {
+                updateSaveButtonUI(result.isSaved);
+            }
+        } catch (err) { }
+    }
+
+    function updateSaveButtonUI(isSaved) {
+        const icon = document.getElementById('save-icon');
+        const text = document.getElementById('save-text');
+        const btn = document.getElementById('save-btn');
+
+        if (isSaved) {
+            icon.className = 'bi bi-bookmark-fill';
+            text.innerText = 'Đã lưu';
+            btn.style.color = '#ff4757';
+        } else {
+            icon.className = 'bi bi-bookmark';
+            text.innerText = 'Lưu';
+            btn.style.color = '';
+        }
+    }
+
+</script>
+
+<%- include('../user/post-review') %>

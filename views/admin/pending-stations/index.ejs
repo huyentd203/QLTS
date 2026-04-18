@@ -1,0 +1,218 @@
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-ev-station-fill me-2"></i>
+            <%= title %>
+        </h2>
+    </div>
+    <input type="text" id="searchBox" class="form-control mb-3 w-25" placeholder="🔍 Tìm kiếm...">
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th></th>
+                            <th>Tên trạm</th>
+                            <th>Địa chỉ</th>
+                            <th>Kinh độ</th>
+                            <th>Vĩ độ</th>
+                            <th>Chuẩn sạc</th>
+                            <th>Giờ hoạt động</th>
+                            <th>Phục vụ cho</th>
+                            <th>Người quản lý</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stationsTable">
+                        <% stations.forEach(station=> { %>
+                            <tr>
+                                <td>
+                                    <%= station.station_id %>
+                                </td>
+
+                                <td>
+                                    <% if (station.img_url) { %>
+                                        <img src="<%= station.img_url %>" width="50" class="rounded">
+                                        <% } %>
+                                </td>
+
+                                <td>
+                                    <%= station.station_name %>
+                                </td>
+
+                                <td>
+                                    <%= station.address %><br>
+                                        <small class="text-muted">
+                                            <%= station.commune_name %>, <%= station.province_name %>
+                                        </small>
+                                </td>
+
+                                <td>
+                                    <%= station.longitude %>
+                                </td>
+                                <td>
+                                    <%= station.latitude %>
+                                </td>
+
+                                <td>
+                                    <% station.charging_standards.forEach(cs=> { %>
+                                        <span class="badge bg-info d-block mb-1">
+                                            <%= cs.name %> - <%= cs.capacity %>kW (x<%= cs.quantity %>)
+                                        </span>
+                                        <% }) %>
+                                </td>
+
+
+                                <td>
+                                    <%= station.open_time %> - <%= station.close_time %>
+                                </td>
+
+                                <td>
+                                    <% if (station.type==='car' ) { %>
+                                        Ô tô
+                                        <% } else if (station.type==='bike' ) { %>
+                                            Xe máy
+                                            <% } else { %>
+                                                Ô tô & Xe máy
+                                                <% } %>
+                                </td>
+
+                                <td>
+                                    <%= station.first_name %>
+                                        <%= station.last_name %><br>
+                                            <small class="text-muted">
+                                                <%= station.owner_email %>
+                                            </small>
+                                </td>
+
+                                <td>
+                                    <form action="/admin/approval-station/<%= station.station_id %>?_method=PUT"
+                                        method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-check-circle-fill text-success"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-danger reject-btn"
+                                        data-id="<%= station.station_id %>" data-name="<%= station.station_name %>"
+                                        title="Từ chối">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+
+                                    <button type="button" class="btn btn-sm btn-info text-white view-docs-btn"
+                                        data-id="<%= station.station_id %>">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </button>
+
+                                    <%- include('../../partials/document-viewer') %>
+
+                                </td>
+                            </tr>
+                            <% }) %>
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Từ chối trạm sạc</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="rejectForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Lý do từ chối <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="reject_reason" id="rejectReason" rows="4" required
+                            placeholder="Nhập lý do cụ thể để chủ trạm sửa đổi..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.querySelectorAll('.reject-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-id');
+
+            // Cập nhật thông tin vào Modal
+            document.getElementById('rejectForm').action = `/admin/reject-station/${id}?_method=PUT`;
+
+            // Hiển thị Modal
+            const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+            modal.show();
+        });
+    });
+
+    document.getElementById('searchBox').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#stationsTable tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+
+    document.querySelectorAll('.view-docs-btn').forEach(btn => {
+        btn.addEventListener('click', async function () {
+            const stationId = this.getAttribute('data-id');
+            const modal = new bootstrap.Modal(document.getElementById('docModal'));
+            const content = document.getElementById('docContent');
+            const loading = document.getElementById('docLoading');
+            const empty = document.getElementById('docEmpty');
+
+            // Reset UI
+            content.innerHTML = '';
+            loading.classList.remove('d-none');
+            empty.classList.add('d-none');
+            modal.show();
+
+            try {
+                const response = await fetch(`/admin/pending-documents/${stationId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                const result = await response.json();
+
+                loading.classList.add('d-none');
+                const documents = result.data?.documents ?? [];
+
+                if (documents.length === 0) {
+                    empty.classList.remove('d-none');
+                } else {
+                    documents.forEach(doc => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-4 col-6';
+                        col.innerHTML = `
+                        <div class="doc-img-container border">
+                            <a href="${doc.document_url}" target="_blank">
+                                <img src="${doc.document_url}" alt="Tài liệu">
+                            </a>
+                        </div>
+                    `;
+                        content.appendChild(col);
+                    });
+                }
+            } catch (err) {
+                loading.classList.add('d-none');
+                alert(err);
+            }
+        });
+    });
+</script>

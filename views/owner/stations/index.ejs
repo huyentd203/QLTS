@@ -1,0 +1,399 @@
+<style>
+    :root {
+        --primary-soft: #e7f1ff;
+        --orange-soft: #fff3e6;
+        --green-soft: #e6f4ea;
+    }
+
+    .main-container {
+        background-color: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .page-title {
+        font-weight: 700;
+        color: #334155;
+    }
+
+    /* Card trạm sạc */
+    .station-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .station-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* Tiêu đề có thể nhấn */
+    .card-header[data-bs-toggle="collapse"] {
+        cursor: pointer;
+        position: relative;
+    }
+
+    /* Chỉ số thống kê */
+    .stat-box {
+        border: none;
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+
+    .stat-box h6 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .stat-box h3 {
+        font-weight: 800;
+        margin: 0.5rem 0;
+    }
+
+    .bg-click {
+        background-color: var(--primary-soft);
+        color: #0d6efd;
+    }
+
+    .bg-navigate {
+        background-color: var(--orange-soft);
+        color: #fd7e14;
+    }
+
+    .bg-arrival {
+        background-color: var(--green-soft);
+        color: #198754;
+    }
+
+    /* Hình ảnh trạm */
+    .img-wrapper {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 220px;
+    }
+
+    .img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Table cổng sạc */
+    .table-modern thead {
+        background-color: #f1f5f9;
+    }
+
+    .table-modern th {
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+    }
+
+    .table-modern td {
+        vertical-align: middle;
+        border-color: #f1f5f9;
+    }
+
+    .btn-update {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    /* Hiệu ứng xoay icon khi đóng mở */
+    .collapse-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .card-header[aria-expanded="true"] .collapse-icon {
+        transform: rotate(180deg);
+    }
+</style>
+
+<div class="main-container py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="page-title mb-0">
+                    <i class="bi bi-grid-1x2-fill me-2 text-primary"></i>Trạm sạc của tôi
+                </h2>
+            </div>
+        </div>
+        <div id="stationsAccordion">
+            <% if (stations && stations.length> 0) { %>
+            <% stations.forEach(station=> { %>
+                <div class="card station-card shadow-sm mb-5">
+                    <div class="card-header bg-white border-0 py-3 px-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1" data-bs-toggle="collapse"
+                                href="#collapse-<%= station.station_id %>" role="button" aria-expanded="false"
+                                onclick="openReviewSlide('<%= station.station_id %>', '<%= station.station_name %>')">
+                                <h4 class="mb-1 fw-bold text-dark">
+                                    <%= station.station_name %>
+                                        <i class="bi bi-chevron-down ms-2 small text-muted collapse-icon"></i>
+                                </h4>
+                                <p class="mb-0 text-muted small">
+                                    <i class="bi bi-geo-alt me-1 text-danger"></i>
+                                    <%= station.address %>, <%= station.commune_name %>, <%= station.province_name %>
+                                </p>
+                            </div>
+                            <div class="d-flex gap-2 ms-3">
+                                <a href="/owner/stations/edit/<%= station.station_id %>"
+                                    class="btn btn-sm btn-outline-warning border-0 shadow-sm">
+                                    <i class="bi bi-pencil-square me-1"></i>Sửa
+                                </a>
+                                <form action="/owner/station/<%= station.station_id %>?_method=DELETE" method="POST"
+                                    class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa trạm sạc này?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0 shadow-sm">
+                                        <i class="bi bi-trash me-1"></i>Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="collapse-<%= station.station_id %>" data-bs-parent="#stationsAccordion">
+                        <div class="card-body px-4 border-top">
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <div class="stat-box bg-click shadow-none">
+                                        <h6 class="text-uppercase mb-1">Lượt Xem</h6>
+                                        <h3>
+                                            <%= station.click_count || 0 %>
+                                        </h3>
+                                        <small><i class="bi bi-graph-up me-1"></i>Tương tác trạm</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="stat-box bg-navigate shadow-none">
+                                        <h6 class="text-uppercase mb-1">Lượt Chỉ đường</h6>
+                                        <h3>
+                                            <%= station.navigate_count || 0 %>
+                                        </h3>
+                                        <small><i class="bi bi-map me-1"></i>Khách tiềm năng</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="stat-box bg-arrival shadow-none">
+                                        <h6 class="text-uppercase mb-1">Đã Đến Nơi</h6>
+                                        <h3>
+                                            <%= station.arrival_count || 0 %>
+                                        </h3>
+                                        <small><i class="bi bi-pin-map-fill me-1"></i>Khách thực tế</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-lg-4">
+                                    <div class="img-wrapper mb-3 shadow-sm">
+                                        <img src="<%= station.img_url || '/images/default-station.jpg' %>"
+                                            alt="Station">
+                                    </div>
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <form action="/owner/update-status/<%= station.station_id %>?_method=PUT"
+                                            method="POST">
+                                            <label class="form-label fw-bold small text-muted">VẬN HÀNH TRẠM</label>
+                                            <div class="input-group input-group-sm">
+                                                <select name="status" class="form-select border-0 shadow-sm">
+                                                    <option value="active" <%=station.sstatus==='active' ? 'selected'
+                                                        : '' %>>🟢 Hoạt động</option>
+                                                    <option value="inactive" <%=station.sstatus==='inactive'
+                                                        ? 'selected' : '' %>>🔴 Tạm dừng</option>
+                                                    <option value="maintenance" <%=station.sstatus==='maintenance'
+                                                        ? 'selected' : '' %>>🟡 Bảo trì</option>
+                                                </select>
+                                                <button class="btn btn-primary px-3" type="submit">Cập nhật</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-8">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="fw-bold mb-0">Quản lý cổng sạc</h5>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-modern align-middle text-center">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-start">Loại cổng</th>
+                                                    <th>Công suất</th>
+                                                    <th>Hiện trạng</th>
+                                                    <th width="150">Hành động</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% if (station.charging_standards && station.charging_standards.length>
+                                                    0) { %>
+                                                    <% station.charging_standards.forEach(std=> { %>
+                                                        <tr>
+                                                            <td class="text-start">
+                                                                <div class="fw-bold text-dark">
+                                                                    <%= std.name %>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <span
+                                                                    class="badge bg-light text-primary border border-primary-subtle">
+                                                                    <%= std.capacity %> kW
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="small fw-bold">
+                                                                    <span class="text-danger">
+                                                                        <%= std.used_quantity || 0 %>
+                                                                    </span> / <span>
+                                                                        <%= std.quantity %>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="progress mt-1"
+                                                                    style="height: 4px; width: 80px; margin: 0 auto;">
+                                                                    <% let percent=((std.used_quantity || 0) /
+                                                                        std.quantity) * 100; %>
+                                                                        <div class="progress-bar bg-danger"
+                                                                            style="width: <%- percent %>%;"></div>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <form action="/owner/update-ports" method="POST"
+                                                                    class="d-flex gap-1">
+                                                                    <input type="hidden" name="station_id"
+                                                                        value="<%= station.station_id %>">
+                                                                    <input type="hidden" name="standard_id"
+                                                                        value="<%= std.id %>">
+                                                                    <input type="number" name="used_quantity"
+                                                                        value="<%= std.used_quantity || 0 %>"
+                                                                        class="form-control form-control-sm text-center shadow-none"
+                                                                        min="0" max="<%= std.quantity %>">
+                                                                    <button class="btn btn-sm btn-success btn-update"
+                                                                        type="submit">
+                                                                        <i class="bi bi-check-lg"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                            <% } else { %>
+                                                                <tr>
+                                                                    <td colspan="4" class="text-muted py-4">Chưa có dữ
+                                                                        liệu cổng sạc</td>
+                                                                </tr>
+                                                                <% } %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+                    <% } else { %>
+                        <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+                            <div class="card-body">
+                                <img src="https://cdn-icons-png.flaticon.com/512/3563/3563391.png" width="120"
+                                    class="mb-4 opacity-50" alt="empty">
+                                <h4 class="text-muted">Bạn chưa thêm trạm sạc nào</h4>
+                                <p class="text-muted mb-4">Hãy bắt đầu quản lý bằng cách đăng ký trạm sạc đầu tiên
+                                    của bạn.</p>
+                                <a href="/owner/add-station"
+                                    class="btn btn-primary btn-lg px-5 rounded-pill shadow">Thêm trạm sạc</a>
+                            </div>
+                        </div>
+                        <% } %>
+        </div> <!-- stationsAccordion -->
+
+        <%- include('review-slide') %>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // AJAX for updating station status
+        const statusForms = document.querySelectorAll('form[action^="/owner/update-status/"]');
+        statusForms.forEach(form => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const actionUrl = form.getAttribute('action');
+                const url = actionUrl.split('?')[0]; // Remove ?_method=PUT
+                const formData = new FormData(form);
+                const status = formData.get("status");
+                const btn = form.querySelector('button');
+                const oldText = btn.innerHTML;
+                btn.innerHTML = '...';
+                btn.disabled = true;
+
+                try {
+                    const res = await fetch(url, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        alert("Cập nhật trạng thái thành công");
+                    } else {
+                        alert(data.message || "Lỗi cập nhật trạng thái");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Lỗi kết nối");
+                } finally {
+                    btn.innerHTML = oldText;
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        // AJAX for updating used ports
+        const portForms = document.querySelectorAll('form[action="/owner/update-ports"]');
+        portForms.forEach(form => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(form);
+                const station_id = formData.get("station_id");
+                const standard_id = formData.get("standard_id");
+                const used_quantity = formData.get("used_quantity");
+                const btn = form.querySelector('button');
+                const oldHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-hourglass"></i>';
+                btn.disabled = true;
+
+                try {
+                    const res = await fetch('/owner/update-ports', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ station_id, standard_id, used_quantity })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        const row = form.closest('tr');
+                        const textSpan = row.querySelector('.text-danger');
+                        if (textSpan) textSpan.textContent = used_quantity;
+                        const inputEl = form.querySelector('input[name="used_quantity"]');
+                        if (inputEl) {
+                            const max = inputEl.max || 1;
+                            const percent = (used_quantity / max) * 100;
+                            const progressBar = row.querySelector('.progress-bar');
+                            if (progressBar) progressBar.style.width = percent + '%';
+                        }
+                        // alert("Cập nhật số lượng cổng sạc thành công"); // Optional silent success
+                    } else {
+                        alert(data.message || "Lỗi cập nhật");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("Lỗi kết nối");
+                } finally {
+                    btn.innerHTML = oldHtml;
+                    btn.disabled = false;
+                }
+            });
+    });
+
+});
+</script>

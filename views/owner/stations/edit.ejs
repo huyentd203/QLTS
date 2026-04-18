@@ -1,0 +1,211 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-pencil-square me-2"></i>
+        <%= title %>
+    </h2>
+    <a href="/owner/my-stations" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Quay lại
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form action="/owner/station/<%= station.station_id %>?_method=PUT" method="POST">
+            <div class="mb-3">
+                <label for="station_name" class="form-label">Tên trạm sạc <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="station_name" name="station_name"
+                    value="<%= station.station_name %>" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="province_id" class="form-label">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                <select class="form-select" id="province_id" name="province_id" required>
+                    <% provinces.forEach(province=> { %>
+                        <option value="<%= province.province_id %>" <%=station.province_id==province.province_id
+                            ? 'selected' : '' %>>
+                            <%= province.province_name %>
+                        </option>
+                        <% }); %>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="commune_id" class="form-label">Xã/Phường <span class="text-danger">*</span></label>
+                <select class="form-select" id="commune_id" name="commune_id" required>
+                    <option value="">Chọn Xã/Phường</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="address" class="form-label">Địa chỉ <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="address" name="address" required><%= station.address %></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Kinh Độ</label>
+                    <input type="number" step="any" class="form-control" name="longitude"
+                        value="<%= station.longitude %>" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Vĩ Độ</label>
+                    <input type="number" step="any" class="form-control" name="latitude" value="<%= station.latitude %>"
+                        required />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ mở cửa</label>
+                    <input type="time" class="form-control" name="open_time" value="<%= station.open_time %>" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ đóng cửa</label>
+                    <input type="time" class="form-control" name="close_time" value="<%= station.close_time %>"
+                        required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label d-flex justify-content-between align-items-center">
+                    <span>Chuẩn sạc <span class="text-danger">*</span></span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addStandardBtn">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm chuẩn sạc
+                    </button>
+                </label>
+
+                <div id="standardsContainer">
+                    <% if (station.charging_standards && station.charging_standards.length> 0) { %>
+                        <% station.charging_standards.forEach(std=> { %>
+                            <div class="input-group mb-2 standard-row">
+                                <select class="form-select" name="standard_ids[]" required>
+                                    <option value="">Chọn chuẩn sạc</option>
+                                    <% standards.forEach(s=> { %>
+                                        <option value="<%= s.standard_id %>" <%=std.id==s.standard_id ? 'selected' : ''
+                                            %>>
+                                            <%= s.standard_name %> (<%= s.capacity %> kW)
+                                        </option>
+                                        <% }) %>
+                                </select>
+                                <input type="number" class="form-control" name="port_counts[]" min="1"
+                                    value="<%= std.quantity %>" required style="max-width:120px" placeholder="Số cổng">
+                                <button type="button" class="btn btn-outline-danger remove-standard">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            <% }) %>
+                                <% } %>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="sstatus" class="form-label">Trạng thái vận hành <span
+                            class="text-danger">*</span></label>
+                    <select class="form-select" id="sstatus" name="sstatus" required>
+                        <option value="active" <%=station.sstatus==='active' ? 'selected' : '' %>>Hoạt động</option>
+                        <option value="maintenance" <%=station.sstatus==='maintenance' ? 'selected' : '' %>>Bảo trì
+                        </option>
+                        <option value="inactive" <%=station.sstatus==='inactive' ? 'selected' : '' %>>Ngừng hoạt động
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="is_mobile" class="form-label">Loại trạm sạc <span class="text-danger">*</span></label>
+                    <select class="form-select" id="is_mobile" name="is_mobile" required>
+                        <option value="false" <%=station.is_mobile===false || station.is_mobile==='false' ? 'selected'
+                            : '' %>>Cố định</option>
+                        <option value="true" <%=station.is_mobile===true || station.is_mobile==='true' ? 'selected' : ''
+                            %>>Di động</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="type" class="form-label">Phục vụ cho <span class="text-danger">*</span></label>
+                    <select class="form-select" id="type" name="type" required>
+                        <option value="car" <%=station.type==='car' ? 'selected' : '' %>>Ô tô</option>
+                        <option value="bike" <%=station.type==='bike' ? 'selected' : '' %>>Xe máy</option>
+                        <option value="both" <%=station.type==='both' ? 'selected' : '' %>>Cả hai</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save me-2"></i>Lưu thay đổi
+                </button>
+                <a href="/owner/my-stations" class="btn btn-outline-secondary px-4">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        const provinceSelect = document.getElementById("province_id");
+        const communeSelect = document.getElementById("commune_id");
+        const oldCommuneId = "<%= station.commune_id %>";
+
+        async function loadCommunes(provinceId, selectedCommuneId = null) {
+            if (!provinceId) return;
+            try {
+                const response = await fetch(`/data/communes/${provinceId}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                const result = await response.json();
+                communeSelect.innerHTML = '<option value="">Chọn Xã/Phường</option>';
+                result.data.forEach(c => {
+                    const option = document.createElement("option");
+                    option.value = c.commune_id;
+                    option.textContent = c.commune_name;
+                    if (selectedCommuneId && c.commune_id == selectedCommuneId) {
+                        option.selected = true;
+                    }
+                    communeSelect.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Lỗi load xã/phường:", err);
+            }
+        }
+
+        if (provinceSelect.value) {
+            await loadCommunes(provinceSelect.value, oldCommuneId);
+        }
+
+        provinceSelect.addEventListener("change", () => loadCommunes(provinceSelect.value));
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("standardsContainer");
+        const addBtn = document.getElementById("addStandardBtn");
+
+        addBtn.addEventListener("click", () => {
+            const row = document.createElement("div");
+            row.className = "input-group mb-2 standard-row";
+            row.innerHTML = `
+                <select class="form-select" name="standard_ids[]" required>
+                    <option value="">Chọn chuẩn sạc</option>
+                    <% standards.forEach(s => { %>
+                        <option value="<%= s.standard_id %>">
+                            <%= s.standard_name %> (<%= s.capacity %> kW)
+                        </option>
+                    <% }) %>
+                </select>
+                <input type="number" class="form-control" name="port_counts[]" min="1" value="1" required style="max-width:120px" placeholder="Số cổng">
+                <button type="button" class="btn btn-outline-danger remove-standard">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        });
+
+        container.addEventListener("click", (e) => {
+            if (e.target.closest(".remove-standard")) {
+                e.target.closest(".standard-row").remove();
+            }
+        });
+    });
+</script>

@@ -1,0 +1,54 @@
+<div class="bg-dark border-end" id="sidebar-wrapper">
+    <div class="list-group list-group-flush">
+
+        <!-- TRẠM SẠC -->
+        <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#stationsMenu" role="button">
+            <i class="bi bi-ev-front-fill me-2"></i>Trạm sạc
+        </a>
+
+        <div class="collapse ps-3 <%= ['stations','pending_stations'].includes(activePage) ? 'show' : '' %>"
+            id="stationsMenu">
+
+            <a href="/admin/stations/index/"
+                class="list-group-item list-group-item-action <%= activePage === 'stations' ? 'active' : '' %>">
+                <i class="bi bi-list-ul me-2"></i>Danh sách
+            </a>
+
+            <a href="/admin/pending-stations/index"
+                class="list-group-item list-group-item-action <%= activePage === 'pending_stations' ? 'active' : '' %>">
+                <i class="bi bi-clock-history me-2"></i>Trạm chờ duyệt
+            </a>
+        </div>
+
+        <!-- DỮ LIỆU PHỤ TRỢ -->
+        <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#dataMenu" role="button">
+            <i class="bi bi-database-fill me-2"></i>Dữ liệu phụ trợ
+        </a>
+
+        <div class="collapse ps-3 <%= ['brands','vehicles','standards'].includes(activePage) ? 'show' : '' %>"
+            id="dataMenu">
+
+            <a href="/admin/brands"
+                class="list-group-item list-group-item-action <%= activePage === 'brands' ? 'active' : '' %>">
+                <i class="bi bi-building-fill me-2"></i>Hãng xe
+            </a>
+
+            <a href="/admin/vehicles"
+                class="list-group-item list-group-item-action <%= activePage === 'vehicles' ? 'active' : '' %>">
+                <i class="bi bi-car-front-fill me-2"></i>Xe
+            </a>
+
+            <a href="/admin/standards"
+                class="list-group-item list-group-item-action <%= activePage === 'standards' ? 'active' : '' %>">
+                <i class="bi bi-plug-fill me-2"></i>Chuẩn sạc
+            </a>
+        </div>
+
+        <!-- NGƯỜI DÙNG -->
+        <a href="/admin/users"
+            class="list-group-item list-group-item-action <%= activePage === 'users' ? 'active' : '' %>">
+            <i class="bi bi-people-fill me-2"></i>Người dùng
+        </a>
+
+    </div>
+</div>

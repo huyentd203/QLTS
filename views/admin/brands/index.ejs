@@ -1,0 +1,80 @@
+<div class="card shadow mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="text-primary">Danh sách hãng xe</h6>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <!-- SEARCH -->
+        <div class="mb-3">
+            <input type="text" id="searchBox" class="form-control" placeholder="Tìm hãng xe...">
+        </div>
+
+        <table class="table table-bordered" id="brandsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên hãng</th>
+                    <th>Logo</th>
+                    <th width="120">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% brands.forEach(b=> { %>
+                    <tr>
+                        <td>
+                            <%= b.brand_id %>
+                        </td>
+                        <td><strong>
+                                <%= b.brand_name %>
+                            </strong></td>
+                        <td>
+                            <% if(b.logo_url){ %>
+                                <img src="<%= b.logo_url %>" width="50">
+                                <% } %>
+                        </td>
+                        <td>
+                            <form action="/admin/brands/<%= b.brand_id %>?_method=DELETE" method="POST">
+                                <button class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL ADD -->
+<div class="modal fade" id="addModal">
+    <div class="modal-dialog">
+        <form action="/admin/brands" method="POST" class="modal-content">
+            <div class="modal-header">
+                <h5>Thêm hãng xe</h5>
+            </div>
+            <div class="modal-body">
+                <input type="text" name="brand_name" class="form-control mb-2" placeholder="Tên hãng xe" required>
+
+                <input type="text" name="logo_url" class="form-control" placeholder="Link logo">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchBox').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#brandsTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+</script>

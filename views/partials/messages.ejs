@@ -1,0 +1,74 @@
+<div id="flash-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+    <% if (locals.success_msg && success_msg !='' ) { %>
+        <div class="alert alert-success alert-dismissible fade show shadow-lg slide-in" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <% } %>
+
+            <% if (locals.error_msg && error_msg !='' ) { %>
+                <div class="alert alert-danger alert-dismissible fade show shadow-lg slide-in" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <%= error_msg %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <% } %>
+</div>
+
+<style>
+    /* Hiệu ứng trượt từ phải sang trái */
+    .slide-in {
+        animation: slideInRight 0.5s ease-out forwards;
+    }
+
+    /* Hiệu ứng trượt ngược lại khi biến mất */
+    .slide-out {
+        animation: slideOutRight 0.5s ease-in forwards;
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const alerts = document.querySelectorAll('#flash-container .alert');
+
+        alerts.forEach(function (alert) {
+            // Sau 3 giây (3000ms), bắt đầu trượt về
+            setTimeout(function () {
+                alert.classList.add('slide-out');
+
+                // Sau khi hiệu ứng trượt về kết thúc (0.5s), xóa hẳn element
+                alert.addEventListener('animationend', function (e) {
+                    if (e.animationName === 'slideOutRight') {
+                        const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                        bsAlert.close();
+                    }
+                });
+            }, 3000);
+        });
+    });
+</script>

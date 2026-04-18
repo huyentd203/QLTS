@@ -1,0 +1,111 @@
+<div class="card shadow mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="text-primary">Danh sách dòng xe</h6>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <!-- SEARCH -->
+        <div class="mb-3">
+            <input type="text" id="searchBox" class="form-control" placeholder="Tìm dòng xe...">
+        </div>
+
+        <table class="table table-bordered" id="vehiclesTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên xe</th>
+                    <th>Hãng</th>
+                    <th>Chuẩn sạc</th>
+                    <th width="120">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% vehicles.forEach(v=> { %>
+                    <tr>
+                        <td>
+                            <%= v.vehicle_id %>
+                        </td>
+                        <td><strong>
+                                <%= v.vehicle_name %>
+                            </strong></td>
+                        <td>
+                            <%= v.brand_name %>
+                        </td>
+                        <td>
+                            <% v.standards.forEach(st=> { %>
+                                <span class="badge bg-info text-dark">
+                                    <%= st %>
+                                </span>
+                                <% }) %>
+                        </td>
+                        <td>
+                            <form action="/admin/vehicles/<%= v.vehicle_id %>?_method=DELETE" method="POST">
+                                <button class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL ADD -->
+<div class="modal fade" id="addModal">
+    <div class="modal-dialog">
+        <form action="/admin/vehicles" method="POST" class="modal-content">
+            <div class="modal-header">
+                <h5>Thêm dòng xe</h5>
+            </div>
+            <div class="modal-body">
+
+                <!-- CHỌN HÃNG -->
+                <select name="brand_id" class="form-select mb-2" required>
+                    <option value="">-- Chọn hãng --</option>
+                    <% brands.forEach(b=> { %>
+                        <option value="<%= b.brand_id %>">
+                            <%= b.brand_name %>
+                        </option>
+                        <% }) %>
+                </select>
+
+                <!-- TÊN XE -->
+                <input type="text" name="vehicle_name" class="form-control mb-2" placeholder="Tên dòng xe" required>
+
+                <!-- CHỌN CHUẨN SẠC -->
+                <label class="fw-bold">Chọn chuẩn sạc:</label>
+                <div class="border p-2" style="max-height:200px;overflow:auto;">
+                    <% standards.forEach(st=> { %>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="standard_ids"
+                                value="<%= st.standard_id %>">
+                            <label class="form-check-label">
+                                <%= st.standard_name %> (<%= st.capacity %> kW)
+                            </label>
+                        </div>
+                        <% }) %>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchBox').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#vehiclesTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+</script>

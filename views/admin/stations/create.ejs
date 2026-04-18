@@ -1,0 +1,280 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-plus-circle me-2"></i>
+        <%= title %>
+    </h2>
+    <a href="/admin/stations/index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Quay lại
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form action="/admin/station" method="POST" onsubmit="showLoading()">
+            <div class="mb-3">
+                <label for="name" class="form-label">Tên trạm sạc <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="station_name" name="station_name" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Người quản lý(tùy chọn)
+
+                    <select class="form-select" id="owner_id" name="owner_id">
+                        <option value="">Không</option>
+                        <% owners.forEach(owner=> { %>
+                            <option value="<%= owner.user_id %>">
+                                <%= `${owner.first_name} ${owner.last_name}` %>
+                            </option>
+                            <% }); %>
+                    </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                <select class="form-select" id="province_id" name="province_id" required>
+                    <option value="">Chọn Tỉnh/Thành phố</option>
+                    <% provinces.forEach(province=> { %>
+                        <option value="<%= province.province_id %>">
+                            <%= province.province_name %>
+                        </option>
+                        <% }); %>
+                </select>
+            </div>
+
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Xã/Phường <span class="text-danger">*</span></label>
+
+                <select class="form-select" id="commune_id" name="commune_id" required>
+                    <option value="">Chọn Xã/Phường</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="address" class="form-label">Địa chỉ <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="address" name="address" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kinh Độ</label><input type="number" step="any" class="form-control"
+                    name="longitude" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Vĩ Độ</label><input type="number" step="any" class="form-control"
+                    name="latitude" required />
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ mở cửa</label>
+                    <input type="time" class="form-control" name="open_time" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ đóng cửa</label>
+                    <input type="time" class="form-control" name="close_time" required>
+                </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">
+                    Chuẩn sạc <span class="text-danger">*</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary ms-2" id="addStandardBtn">
+                        <i class="bi bi-plus"></i>
+                    </button>
+                </label>
+
+                <div id="standardsContainer">
+                    <div class="input-group mb-2 standard-row">
+                        <select class="form-select" name="standard_ids[]" required>
+                            <option value="">Chọn chuẩn sạc</option>
+                            <% standards.forEach(s=> { %>
+                                <option value="<%= s.standard_id %>">
+                                    <%= s.standard_name %> (<%= s.capacity %> kW)
+                                </option>
+                                <% }) %>
+                        </select>
+                        <input type="number" class="form-control" name="port_counts[]" min="1" value="1" required
+                            style="max-width:120px" placeholder="Số cổng">
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="mb-3">
+                <label for="status" class="form-label">Trạng thái <span class="text-danger">*</span></label>
+                <select class="form-select" id="sstatus" name="sstatus" required>
+                    <option value="active">Hoạt động</option>
+                    <option value="maintenance">Bảo trì</option>
+                    <option value="inactive">Ngừng hoạt động</option>
+                </select>
+            </div>
+
+            <div>
+                <div class="mb-3">
+                    <label for="status" class="form-label">Loại trạm sạc <span class="text-danger">*</span></label>
+                    <select class="form-select" id="is_mobile" name="is_mobile" required>
+                        <option value="false">Cố định</option>
+                        <option value="true">Di động</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="status" class="form-label">Phục vụ cho <span class="text-danger">*</span></label>
+                    <select class="form-select" id="type" name="type" required>
+                        <option value="car">Ô tô</option>
+                        <option value="bike">Xe máy</option>
+                        <option value="both">Cả hai</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="status" class="form-label">Hình ảnh trạm sạc <span class="text-danger">*</span></label>
+                <input type="file" id="thumbnail" accept="image/png, image/jpeg, image/jpg" />
+            </div>
+
+            <div class="mb-3">
+                <label for="status" class="form-label">Ảnh tài liệu, khảo sát thực tế <span
+                        class="text-danger">*</span></label>
+                <input type="file" id="documents" accept="image/png, image/jpeg, image/jpg" multiple />
+            </div>
+
+            <input type="hidden" name="img_url" id="img_url_hidden" />
+            <div id="document_urls_container"></div>
+
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>Thêm trạm sạc
+                </button>
+                <a href="/admin/stations/index" class="btn btn-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div> <!-- card-body -->
+</div> <!-- card -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const provinceSelect = document.getElementById("province_id");
+        const communeSelect = document.getElementById("commune_id");
+
+        provinceSelect.addEventListener("change", async () => {
+            const provinceId = provinceSelect.value;
+            if (!provinceId) return;
+
+            try {
+                const response = await fetch(`/admin/communes/${provinceId}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
+                });
+                const result = await response.json();
+
+                communeSelect.innerHTML = '<option value="">Chọn Xã/Phường</option>';
+
+                result.data.forEach(c => {
+                    const option = document.createElement("option");
+                    option.value = c.commune_id;
+                    option.textContent = c.commune_name;
+                    communeSelect.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Lỗi load xã/phường:", err);
+            }
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("standardsContainer");
+        const addBtn = document.getElementById("addStandardBtn");
+
+        addBtn.addEventListener("click", () => {
+            const row = document.createElement("div");
+            row.className = "input-group mb-2 standard-row";
+
+            row.innerHTML = `
+            <select class="form-select" name="standard_ids[]" required>
+                <option value="">Chọn chuẩn sạc</option>
+                <% standards.forEach(s => { %>
+                    <option value="<%= s.standard_id %>">
+                        <%= s.standard_name %> (<%= s.capacity %> kW)
+                    </option>
+                <% }) %>
+            </select>
+            <input type="number" class="form-control" name="port_counts[]" min="1"
+                                                    value="1" required style="max-width:120px" placeholder="Số cổng">
+            <button type="button" class="btn btn-outline-danger remove-standard">
+                <i class="bi bi-x"></i>
+            </button>
+        `;
+
+            container.appendChild(row);
+        });
+
+        container.addEventListener("click", (e) => {
+            if (e.target.closest(".remove-standard")) {
+                e.target.closest(".standard-row").remove();
+            }
+        });
+    });
+
+    // Sửa lại đoạn submit trong EJS
+    document.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            // 1. Lấy 1 chữ ký dùng chung (Sửa lại API backend trả về sig dùng chung)
+            const sigRes = await fetch("/cloudinary/cloudinary-sig");
+            const sigData = await sigRes.json();
+
+            const thumbFile = document.getElementById("thumbnail").files[0];
+            const docFiles = document.getElementById("documents").files;
+            let uploadPromises = [];
+
+            // Hàm helper dùng chung sigData đã có
+            const uploadFile = async (file) => {
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("api_key", sigData.api_key);
+                formData.append("timestamp", sigData.timestamp);
+                formData.append("signature", sigData.signature);
+                formData.append("folder", sigData.folder);
+
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloud_name}/image/upload`, {
+                    method: "POST",
+                    body: formData
+                });
+                const r = await res.json();
+                return r.secure_url;
+            };
+
+            // 2. Đẩy các task vào mảng
+            if (thumbFile) {
+                uploadPromises.push(uploadFile(thumbFile).then(url => {
+                    document.getElementById("img_url_hidden").value = url;
+                }));
+            }
+
+            if (docFiles.length > 0) {
+                Array.from(docFiles).forEach(file => {
+                    uploadPromises.push(uploadFile(file).then(url => {
+                        const input = document.createElement("input");
+                        input.type = "hidden";
+                        input.name = "documentUrls[]";
+                        input.value = url;
+                        document.getElementById("document_urls_container").appendChild(input);
+                    }));
+                });
+            }
+
+            await Promise.all(uploadPromises);
+            e.target.submit(); // Submit form sau khi đã xong hết
+        } catch (err) {
+            console.error(err);
+            alert("Lỗi upload!");
+        }
+    });
+
+</script>

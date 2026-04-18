@@ -1,0 +1,1048 @@
+/* Các style cũ giữ nguyên */
+#map {
+  height: 100vh;
+  width: 100vw;
+}
+.popup-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  margin-bottom: 10px;
+  display: block;
+}
+.direction-button {
+  padding: 5px 10px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.direction-button:hover {
+  background-color: #45a049;
+}
+
+/* Style cho controls */
+.map-controls {
+  position: fixed;
+  top: 10px;
+  left: 80px;
+  z-index: 1000;
+  display: flex;
+  gap: 10px;
+}
+.control-button {
+  padding: 10px 15px;
+  background-color: white;
+  border: 2px solid #4caf50;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #4caf50;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.control-button:hover {
+  background-color: #4caf50;
+  color: white;
+}
+#radiusInput {
+  width: 80px;
+  padding: 8px;
+  border: 2px solid #4caf50;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* Style cho station list */
+#stationList {
+  position: fixed;
+  top: 70px;
+  left: 80px;
+  background: white;
+  padding: 15px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  max-height: 60vh;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+  width: 300px;
+}
+.station-item {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+.station-item:hover {
+  background-color: #f5f5f5;
+}
+.station-distance {
+  color: #666;
+  font-size: 0.9em;
+}
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #eee;
+}
+#exitListButton {
+  padding: 8px 15px;
+  background-color: #ff4444;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#exitListButton:hover {
+  background-color: #cc0000;
+}
+.list-title {
+  font-weight: bold;
+  font-size: 16px;
+}
+.station-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+.station-btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  flex: 1;
+}
+.view-btn {
+  background-color: #2196f3;
+  color: white;
+}
+.view-btn:hover {
+  background-color: #1976d2;
+}
+.route-btn {
+  background-color: #4caf50;
+  color: white;
+}
+.route-btn:hover {
+  background-color: #45a049;
+}
+#exit-routing-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+
+  display: none;
+  align-items: center;
+  gap: 8px;
+
+  padding: 12px 18px;
+  border: none;
+  border-radius: 30px;
+
+  background: linear-gradient(135deg, #ff4d4f, #ff7875);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+
+  transition: all 0.25s ease;
+}
+
+/* Hover */
+#exit-routing-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* Click */
+#exit-routing-btn:active {
+  transform: scale(0.96);
+}
+
+/* Ẩn mặc định nếu cần */
+#exit-routing-btn.hidden {
+  display: none;
+}
+/* Style cho marker tùy chỉnh */
+.current-location-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50%;
+  background: #4caf50;
+  border: 3px solid white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+.destination-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50%;
+  background: #ff4444;
+  border: 3px solid white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.station-slide {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 500px;
+  height: 100%;
+  background: #fff;
+  box-shadow: 3px 0 8px rgba(0, 0, 0, 0.2);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+}
+.station-slide.open {
+  transform: translateX(0);
+}
+.slide-cover {
+  position: relative;
+  width: 100%;
+  height: 200px;
+}
+.slide-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.slide-body {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+.rating {
+  color: #f9a825;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.station-type {
+  font-size: 14px;
+  color: gray;
+  margin-bottom: 10px;
+}
+.tab-buttons {
+  display: flex;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+.tab-buttons button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.tab-buttons button.active {
+  border-bottom: 2px solid #1976d2;
+  color: #1976d2;
+}
+.tab {
+  display: none;
+}
+.tab.active {
+  display: block;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+.action-row button {
+  flex: 1 1 30%;
+  padding: 8px;
+  background: #e3f2fd;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#reviewInput {
+  width: 100%;
+  height: 60px;
+  margin-top: 10px;
+  padding: 5px;
+}
+
+/* ... các CSS khác ... */
+
+.rainbow-blink {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  animation: rainbow-animation 3s linear infinite; /* Thêm animation */
+}
+
+@keyframes rainbow-animation {
+  0% {
+    background-color: red;
+  }
+  14% {
+    background-color: orange;
+  }
+  28% {
+    background-color: yellow;
+  }
+  42% {
+    background-color: green;
+  }
+  57% {
+    background-color: blue;
+  }
+  71% {
+    background-color: indigo;
+  }
+  85% {
+    background-color: violet;
+  }
+  100% {
+    background-color: red;
+  }
+}
+
+#review-popup {
+  display: none;
+  flex-direction: column; /* xếp dọc */
+  align-items: stretch; /* con full width */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  width: 400px;
+  max-width: 90%;
+  z-index: 3000;
+  box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+#review-popup h3 {
+  margin: 0 0 15px;
+  text-align: center;
+}
+
+#review-popup .rating-stars {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+#review-popup textarea {
+  width: 100%;
+  height: 100px;
+  margin-bottom: 15px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: none;
+  box-sizing: border-box;
+}
+
+#review-popup button {
+  width: 100%;
+  padding: 12px;
+  background: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.rating-stars {
+  font-size: 30px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+.rating-stars span {
+  color: #ccc; /* mặc định xám */
+  transition: color 0.2s;
+}
+.rating-stars span.active {
+  color: gold; /* khi chọn thì vàng */
+}
+
+#review-popup button:hover {
+  background: #1976d2;
+}
+
+#review-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.custom-routing-container {
+  position: absolute !important;
+  top: 40px !important;
+  right: 10px !important;
+  z-index: 1000;
+}
+
+#search-container {
+  position: absolute;
+  top: 15px;
+  left: 50%; /* Dịch chuyển sang trái 50% chiều rộng của phần tử cha */
+  transform: translateX(
+    -50%
+  ); /* Dịch chuyển ngược lại 50% chiều rộng của chính nó */
+  z-index: 1000;
+  width: 400px; /* Điều chỉnh độ rộng của thanh tìm kiếm */
+  max-width: 80%;
+}
+
+#review-open-btn {
+  background-color: #e0f0ff; /* xanh dương nhạt */
+  color: #222; /* chữ xanh dương đậm */
+  border: none;
+  border-radius: 25px; /* bo tròn nút */
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 300;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 25px;
+}
+
+#review-open-btn:hover {
+  background-color: #cfe7ff; /* xanh nhạt hơn khi hover */
+  transform: scale(1.05); /* phóng nhẹ khi rê chuột */
+}
+
+#search-box {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  width: 100%; /* Chiếm toàn bộ chiều rộng của phần tử cha (#search-container) */
+  font-size: 14px;
+  box-sizing: border-box; /* Đảm bảo padding và border không làm tăng kích thước */
+}
+
+#search-results {
+  display: none;
+  position: absolute;
+  top: 40px;
+  left: 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%; /* Chiếm toàn bộ chiều rộng của phần tử cha (#search-container) */
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  z-index: 1000;
+}
+
+.search-result-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+  z-index: 1000;
+}
+
+.search-result-item:hover {
+  background-color: #f5f5f5;
+}
+
+.search-result-distance {
+  font-size: 0.9em;
+  color: #777;
+}
+/* ... các style khác ... */
+
+#center-user-button {
+  position: absolute;
+  bottom: 65px; /* Điều chỉnh vị trí cho phù hợp */
+  right: 10px;
+  padding: 10px;
+  background-color: white;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+#center-user-button:hover {
+  background-color: #f0f0f0;
+}
+
+#center-user-button img {
+  display: block;
+}
+.review {
+  margin-bottom: 10px;
+  padding-bottom: 10px; /* Thêm khoảng cách dưới */
+  border-bottom: 1px solid #ccc;
+}
+/* Style for the review header */
+.review-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* Avatar image style */
+.review-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #7e57c2; /* màu nền khi không có ảnh */
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+  text-transform: uppercase;
+  overflow: hidden;
+  margin-right: 10px;
+  position: relative;
+}
+
+.review-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.avatar-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* Review info container */
+.review-info {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Username style */
+.review-name {
+  font-weight: 550;
+  font-size: 13px;
+  color: #333;
+  font-family: "Helvetica", "Arial", sans-serif;
+}
+
+/* Meta information for stars and time */
+.review-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+
+/* Style for the review stars */
+.review-stars {
+  font-size: 14px;
+  color: #ffcc00; /* Golden color for stars */
+  margin-right: 5px;
+}
+
+/* Style for review time */
+.review-time {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Content area of the review */
+.review-content {
+  margin-top: 10px;
+  margin-left: 2px;
+  font-size: 16px;
+  color: #333;
+  word-wrap: break-word;
+}
+
+.station-marker {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #00c853, #009624);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  color: white;
+  border: 3px solid white;
+  box-shadow:
+    0 0 12px rgba(0, 200, 83, 0.8),
+    0 4px 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.station-marker:hover {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 18px rgba(0, 255, 100, 1),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+.route-info-box {
+  display: none; /* Ẩn mặc định */
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  min-width: 280px;
+  text-align: center;
+}
+
+.instruction-alert {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #eee;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.highlight-turn {
+  color: #d93025; /* Màu đỏ Google Maps */
+  font-weight: bold;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Ẩn bảng text mặc định của Leaflet Routing Machine để dùng giao diện riêng của mình */
+.hide-routing-container {
+  display: none;
+}
+#login-button {
+  /* Loại bỏ hoàn toàn style mặc định của button */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+
+  transition: color 0.2s;
+}
+
+/* Container bao quanh để quản lý vị trí dễ hơn */
+.account-wrapper {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 1000;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Nút tài khoản chính */
+.account-button {
+  display: inline-block;
+  padding: 8px 20px;
+  background-color: #ffffff;
+  color: #333;
+  border: 1px solid #e0e0e0;
+  border-radius: 50px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.account-button:hover {
+  background-color: #f8f9fa;
+  border-color: #007bff;
+  color: #007bff;
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+}
+
+/* Menu Popup */
+.account-popup {
+  display: none; /* Sẽ điều khiển bằng JS */
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 180px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+/* Các item bên trong popup */
+.popup-item {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 14px;
+  color: #444;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.popup-item:hover {
+  background-color: #f0f4f8;
+  color: #007bff;
+}
+
+.popup-item .icon {
+  margin-right: 10px;
+  font-size: 16px;
+}
+
+/* Đường gạch ngang tách biệt */
+.divider {
+  height: 1px;
+  background-color: #eee;
+  margin: 4px 0;
+}
+
+/* Nút đăng xuất đặc biệt */
+.popup-item.logout:hover {
+  background-color: #fff5f5;
+  color: #e53e3e;
+}
+
+.login-form-container {
+  position: fixed;
+  top: 15px;
+  right: 15px; /* Cùng vị trí với nút Tài khoản bạn đã làm */
+  z-index: 1000;
+}
+
+.login-btn-modern {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  outline: none;
+}
+
+/* Hiệu ứng khi di chuột vào */
+.login-btn-modern:hover {
+  transform: translateY(-2px); /* Nhấc nhẹ nút lên */
+  box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+  background: linear-gradient(135deg, #0088ff 0%, #0066d6 100%);
+}
+
+/* Hiệu ứng khi nhấn giữ */
+.login-btn-modern:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(0, 123, 255, 0.2);
+}
+
+/* Style cho Icon (nếu bạn dùng SVG ở trên) */
+.login-icon {
+  transition: transform 0.3s ease;
+}
+
+.login-btn-modern:hover .login-icon {
+  transform: translateX(3px); /* Icon nhích sang phải nhẹ */
+}
+
+.fab-btn {
+  position: fixed;
+  right: 8px;
+  bottom: 120px;
+  z-index: 1000;
+
+  width: 50px;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #00c853, #69f0ae);
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+
+  transition: all 0.25s ease;
+}
+
+/* Icon */
+.fab-btn img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* icon trắng */
+}
+
+/* Hover */
+.fab-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+/* Click */
+.fab-btn:active {
+  transform: scale(0.92);
+}
+
+/* Hiệu ứng nhấp nháy nhẹ (thu hút chú ý) */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(0, 200, 83, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 200, 83, 0);
+  }
+}
+
+.fab-btn.pulse {
+  animation: pulse 2s infinite;
+}
+
+.slide-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 38px;
+  height: 38px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+
+  color: white;
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 9999; /* 🔥 quan trọng */
+
+  transition: all 0.25s ease;
+}
+
+.review-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+    padding: 10px 16px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #51adea, #3994ef);
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.25s ease;
+}
+
+/* Icon */
+.review-btn i {
+    font-size: 16px;
+}
+
+/* Hover */
+.review-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* Icon chạy nhẹ */
+.review-btn:hover i {
+    transform: rotate(-10deg) scale(1.1);
+}
+
+/* Click */
+.review-btn:active {
+    transform: scale(0.96);
+}
+
+/* --- Saved Stations Styles --- */
+#saved-stations-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #6c757d;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+#saved-stations-btn:hover {
+  color: #ff4757;
+}
+
+.saved-stations-panel {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  max-width: 95vw;
+  background: white;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  display: none;
+  flex-direction: column;
+  z-index: 1001;
+  max-height: 400px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+.saved-stations-panel.open {
+  display: flex;
+}
+
+.panel-header {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8f9fa;
+}
+
+.panel-header h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel-body {
+  overflow-y: auto;
+  padding: 5px 0;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.saved-item:hover {
+  background: #f1f3f5;
+}
+
+.saved-item img {
+  width: 45px;
+  height: 45px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.saved-info .name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.saved-info .addr {
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.saved-info {
+  flex-grow: 1;
+}
+
+.btn-remove-saved {
+  background: none;
+  border: none;
+  color: #adb5bd;
+  padding: 5px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.btn-remove-saved:hover {
+  color: #ff4d4f;
+}
+

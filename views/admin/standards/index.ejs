@@ -1,0 +1,93 @@
+<div class="card shadow mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách chuẩn sạc</h6>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+            Thêm mới
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <!-- SEARCH -->
+        <div class="mb-3">
+            <input type="text" id="searchBox" class="form-control" placeholder="Tìm chuẩn sạc...">
+        </div>
+
+        <table class="table table-bordered" id="standardsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th></th>
+                    <th>Tên chuẩn</th>
+                    <th>Công suất (kW)</th>
+                    <th>Mô tả</th>
+                    <th width="120">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% standards.forEach(s=> { %>
+                    <tr>
+                        <td>
+                            <%= s.standard_id %>
+                        </td>
+                        <td>
+                            <% if(s.img_url){ %>
+                                <img src="<%= s.img_url %>" width="50">
+                                <% } %>
+                        </td>
+                        <td><strong>
+                                <%= s.standard_name %>
+                            </strong></td>
+                        <td>
+                            <%= s.capacity %>
+                        </td>
+                        <td>
+                            <%= s.description %>
+                        </td>
+                        <td>
+                            <form action="/admin/standards/<%= s.standard_id %>?_method=DELETE" method="POST">
+                                <button class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL ADD -->
+<div class="modal fade" id="addModal">
+    <div class="modal-dialog">
+        <form action="/admin/standards" method="POST" class="modal-content">
+            <div class="modal-header">
+                <h5>Thêm chuẩn sạc</h5>
+            </div>
+            <div class="modal-body">
+                <input type="text" name="standard_name" class="form-control mb-2" placeholder="Tên chuẩn (VD: CCS2)"
+                    required>
+
+                <input type="number" step="0.1" name="capacity" class="form-control mb-2" placeholder="Công suất (kW)">
+
+                <input type="text" name="img_url" class="form-control" placeholder="url ảnh chuẩn sạc">
+
+                <textarea name="description" class="form-control" placeholder="Mô tả"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchBox').addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#standardsTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    });
+</script>

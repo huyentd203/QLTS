@@ -1,0 +1,501 @@
+<!-- Station Picker Overlay -->
+<div id="station-picker-overlay" class="sp-overlay">
+    <div class="sp-panel">
+        <!-- Header -->
+        <div class="sp-header">
+            <div class="sp-header-left">
+                <span class="sp-icon">⚡</span>
+                <div>
+                    <h3 class="sp-title">Trạm sạc phù hợp</h3>
+                    <p class="sp-subtitle" id="sp-count-text"></p>
+                </div>
+            </div>
+            <button class="sp-close-btn" onclick="closeStationPicker()">✖</button>
+        </div>
+
+        <!-- Carousel wrapper -->
+        <div class="sp-carousel-wrapper">
+            <button class="sp-nav-btn sp-prev" id="sp-prev-btn" onclick="spNavigate(-1)">‹</button>
+
+            <div class="sp-carousel" id="sp-carousel">
+                <!-- Cards sẽ được render bằng JS -->
+            </div>
+
+            <button class="sp-nav-btn sp-next" id="sp-next-btn" onclick="spNavigate(1)">›</button>
+        </div>
+
+        <!-- Indicators -->
+        <div class="sp-indicators" id="sp-indicators"></div>
+    </div>
+</div>
+
+<style>
+    /* ===== Overlay ===== */
+    .sp-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        animation: sp-fade-in 0.25s ease;
+    }
+
+    .sp-overlay.open {
+        display: flex;
+    }
+
+    @keyframes sp-fade-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* ===== Panel ===== */
+    .sp-panel {
+        background: #fff;
+        border-radius: 20px;
+        width: min(520px, 94vw);
+        max-height: 90vh;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: sp-slide-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes sp-slide-up {
+        from {
+            transform: translateY(40px) scale(0.96);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* ===== Header ===== */
+    .sp-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px 14px;
+        background: linear-gradient(135deg, #00C853 0%, #00897B 100%);
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .sp-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sp-icon {
+        font-size: 28px;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .sp-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .sp-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .sp-close-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        font-size: 18px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .sp-close-btn:hover {
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ===== Carousel wrapper ===== */
+    .sp-carousel-wrapper {
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+        gap: 4px;
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .sp-nav-btn {
+        background: none;
+        border: 2px solid #e0e0e0;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        color: #555;
+        flex-shrink: 0;
+        margin: 0 6px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sp-nav-btn:hover:not(:disabled) {
+        background: #00C853;
+        border-color: #00C853;
+        color: white;
+        transform: scale(1.08);
+    }
+
+    .sp-nav-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .sp-carousel {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+        min-height: 340px;
+    }
+
+    /* ===== Card ===== */
+    .sp-card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: #fafafa;
+        border-radius: 14px;
+        border: 1.5px solid #e8e8e8;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(60px) scale(0.95);
+        pointer-events: none;
+        transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .sp-card.active {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        pointer-events: all;
+    }
+
+    .sp-card.exit-left {
+        opacity: 0;
+        transform: translateX(-60px) scale(0.95);
+    }
+
+    .sp-card-img {
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+        background: #e0e0e0;
+        flex-shrink: 0;
+    }
+
+    .sp-card-img-placeholder {
+        width: 100%;
+        height: 130px;
+        background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 44px;
+        flex-shrink: 0;
+    }
+
+    .sp-card-body {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .sp-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .sp-card-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1a1a1a;
+        line-height: 1.3;
+        flex: 1;
+    }
+
+    .sp-card-distance {
+        background: #e8f5e9;
+        color: #2e7d32;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 20px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .sp-card-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13px;
+        color: #555;
+        line-height: 1.4;
+    }
+
+    .sp-card-row .sp-row-icon {
+        font-size: 14px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .sp-badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sp-badge {
+        background: #f1f8e9;
+        border: 1px solid #aed581;
+        color: #33691e;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+
+    .sp-badge.sp-badge-port {
+        background: #e3f2fd;
+        border-color: #90caf9;
+        color: #1565c0;
+    }
+
+    .sp-select-btn {
+        margin: 0 16px 14px;
+        padding: 10px;
+        background: linear-gradient(135deg, #00C853, #00897B);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        letter-spacing: 0.3px;
+        flex-shrink: 0;
+    }
+
+    .sp-select-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(0, 200, 83, 0.4);
+    }
+
+    .sp-select-btn:active {
+        transform: translateY(0);
+    }
+
+    /* ===== Indicators ===== */
+    .sp-indicators {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 4px 20px 16px;
+        flex-shrink: 0;
+    }
+
+    .sp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ccc;
+        cursor: pointer;
+        transition: all 0.25s;
+        border: none;
+        padding: 0;
+    }
+
+    .sp-dot.active {
+        width: 22px;
+        border-radius: 4px;
+        background: #00C853;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 480px) {
+        .sp-card-body {
+            padding: 10px 12px;
+            gap: 6px;
+        }
+
+        .sp-nav-btn {
+            width: 34px;
+            height: 34px;
+            font-size: 20px;
+            margin: 0 2px;
+        }
+
+        .sp-card-img,
+        .sp-card-img-placeholder {
+            height: 100px;
+        }
+    }
+</style>
+
+<script>
+    let spStations = [];
+    let spCurrentIndex = 0;
+
+    function openStationPicker(stations) {
+        spStations = stations;
+        spCurrentIndex = 0;
+        renderPickerCards();
+        renderPickerIndicators();
+        updatePickerNav();
+        document.getElementById('sp-count-text').textContent =
+            `Tìm thấy ${stations.length} trạm phù hợp · Sắp xếp theo khoảng cách`;
+        document.getElementById('station-picker-overlay').classList.add('open');
+    }
+
+    function closeStationPicker() {
+        document.getElementById('station-picker-overlay').classList.remove('open');
+    }
+
+    function renderPickerCards() {
+        const carousel = document.getElementById('sp-carousel');
+        carousel.innerHTML = '';
+
+        spStations.forEach((st, idx) => {
+            const distText = st.road_distance != null
+                ? st.road_distance.toFixed(1) + ' km'
+                : (st.distance_straight / 1000).toFixed(1) + ' km';
+
+            const standardsHtml = (st.charging_standards || []).map(cs => {
+
+                return `
+        <span class="sp-badge">
+            ⚡ ${cs.name}
+            • ${cs.used_quantity}/${cs.quantity}
+        </span>
+    `;
+            }).join('');
+
+            const imgHtml = st.img_url
+                ? `<img class="sp-card-img" src="${st.img_url}" alt="${st.station_name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+                + `<div class="sp-card-img-placeholder" style="display:none">⚡</div>`
+                : `<div class="sp-card-img-placeholder">⚡</div>`;
+
+            const card = document.createElement('div');
+            card.className = 'sp-card' + (idx === 0 ? ' active' : '');
+            card.dataset.index = idx;
+            card.innerHTML = `
+                ${imgHtml}
+                <div class="sp-card-body">
+                    <div class="sp-card-header">
+                        <div class="sp-card-name">${st.station_name}</div>
+                        <div class="sp-card-distance">📍 ${distText}</div>
+                    </div>
+                    <div class="sp-card-row">
+                        <span class="sp-row-icon">🏠</span>
+                        <span>${st.address}, ${st.commune_name}, ${st.province_name}</span>
+                    </div>
+                    <div class="sp-card-row">
+                        <span class="sp-row-icon">🕐</span>
+                        <span>${st.open_time ? st.open_time.substring(0, 5) : 'N/A'} – ${st.close_time ? st.close_time.substring(0, 5) : 'N/A'}</span>
+                    </div>
+                    <div class="sp-card-standards">
+                        ${standardsHtml}
+                    </div>
+                </div>
+                <button class="sp-select-btn" onclick="selectStation(${idx})">
+                    ✅ Chọn trạm này
+                </button>
+            `;
+            carousel.appendChild(card);
+        });
+    }
+
+    function renderPickerIndicators() {
+        const container = document.getElementById('sp-indicators');
+        container.innerHTML = '';
+        spStations.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.className = 'sp-dot' + (idx === 0 ? ' active' : '');
+            dot.addEventListener('click', () => spGoTo(idx));
+            container.appendChild(dot);
+        });
+    }
+
+    function spGoTo(newIndex) {
+        const cards = document.querySelectorAll('.sp-card');
+        const dots = document.querySelectorAll('.sp-dot');
+
+        const oldIndex = spCurrentIndex;
+        spCurrentIndex = newIndex;
+
+        cards[oldIndex].classList.remove('active');
+        if (newIndex > oldIndex) {
+            cards[oldIndex].classList.add('exit-left');
+        }
+
+        setTimeout(() => {
+            cards[oldIndex].classList.remove('exit-left');
+            cards.forEach((c, i) => {
+                c.classList.toggle('active', i === newIndex);
+            });
+        }, 50);
+
+        dots.forEach((d, i) => d.classList.toggle('active', i === newIndex));
+        updatePickerNav();
+    }
+
+    function spNavigate(dir) {
+        const newIndex = spCurrentIndex + dir;
+        if (newIndex < 0 || newIndex >= spStations.length) return;
+        spGoTo(newIndex);
+    }
+
+    function updatePickerNav() {
+        document.getElementById('sp-prev-btn').disabled = spCurrentIndex === 0;
+        document.getElementById('sp-next-btn').disabled = spCurrentIndex === spStations.length - 1;
+    }
+
+    function selectStation(idx) {
+        const st = spStations[idx];
+        closeStationPicker();
+        map.setView([st.latitude, st.longitude], 20);
+        openStationSlide(st.station_id);
+    }
+</script>

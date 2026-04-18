@@ -1,0 +1,30 @@
+<h3 class="text-center mb-4 fw-bold">Tạo Tài Khoản</h3>
+<form action="/auth/register" method="POST">
+    <div class="mb-3">
+        <label class="form-label">Họ</label>
+        <input type="text" name="first_name" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tên</label>
+        <input type="text" name="last_name" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Loại tài khoản</label>
+        <select name="role" class="form-select" required>
+            <option value="user">Người dùng</option>
+            <option value="owner">Nhà quản lý trạm sạc</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success w-100 mb-3">Đăng ký</button>
+    <div class="text-center small">
+        Đã có tài khoản? <a href="/auth/login" class="text-decoration-none">Đăng nhập</a>
+    </div>
+</form>

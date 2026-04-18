@@ -1,0 +1,42 @@
+<div class="modal fade" id="docModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i>Tài liệu trạm sạc</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="docLoading" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p>Đang tải tài liệu...</p>
+                </div>
+                <div id="docContent" class="row g-3">
+                </div>
+                <div id="docEmpty" class="text-center py-4 d-none">
+                    <i class="bi bi-folder-x display-4 text-muted"></i>
+                    <p class="mt-2">Không tìm thấy tài liệu nào cho trạm này</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .doc-img-container {
+        height: 150px;
+        overflow: hidden;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .doc-img-container:hover {
+        transform: scale(1.05);
+    }
+
+    .doc-img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+</style>
